@@ -78,24 +78,25 @@ async function bput(path, data, etag) {
   if (r?.etag) seen[path] = { data, etag: r.etag };
   return r;
 }
-// Versioned storage: every write creates a NEW immutable file db/<col>@<version>.json (never overwritten, so a cache
+// Versioned storage: every write creates a NEW immutable file db/v2/<col>/<version>.json (never overwritten, so a cache
 // can never serve an old copy of it). The newest version is found through list(), which reads the store's index,
 // not the CDN. Two writers racing for the same version number: the second gets "already exists" and retries on top.
 // Old single-file data (db/<col>.json) is read once as the starting point.
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const VPAD = n => String(n).padStart(10, '0');
+const vdir = base => base.replace(/^db\//, 'db/v2/') + '/'; // db/s_req -> db/v2/s_req/  (plain path characters only)
 const vdata = new Map();          // pathname -> parsed JSON (immutable, safe to cache)
 let vindex = { at: 0, map: null }; // base -> [{v, pathname}] sorted, short-lived for reads
 function vparse(blobs, into = new Map()) {
-  for (const b of blobs) { const m = b.pathname.match(/^(.*)@(\d+)\.json$/); if (!m) continue; const a = into.get(m[1]) || []; a.push({ v: +m[2], pathname: b.pathname }); into.set(m[1], a); }
+  for (const b of blobs) { const m = b.pathname.match(/^db\/v2\/(.+)\/(\d+)\.json$/); if (!m) continue; const key = 'db/' + m[1], a = into.get(key) || []; a.push({ v: +m[2], pathname: b.pathname }); into.set(key, a); }
   for (const a of into.values()) a.sort((x, y) => x.v - y.v); return into;
 }
 async function vlistAll() {
   if (vindex.map && Date.now() - vindex.at < 700) return vindex.map;
-  const blobs = []; let cursor; do { const r = await list({ prefix: 'db/', limit: 1000, cursor }); blobs.push(...r.blobs); cursor = r.hasMore ? r.cursor : undefined; } while (cursor);
+  const blobs = []; let cursor; do { const r = await list({ prefix: 'db/v2/', limit: 1000, cursor }); blobs.push(...r.blobs); cursor = r.hasMore ? r.cursor : undefined; } while (cursor);
   vindex = { at: Date.now(), map: vparse(blobs) }; return vindex.map;
 }
-async function vlist(base) { const blobs = []; let cursor; do { const r = await list({ prefix: base + '@', limit: 1000, cursor }); blobs.push(...r.blobs); cursor = r.hasMore ? r.cursor : undefined; } while (cursor); return vparse(blobs).get(base) || []; }
+async function vlist(base) { const blobs = []; let cursor; do { const r = await list({ prefix: vdir(base), limit: 1000, cursor }); blobs.push(...r.blobs); cursor = r.hasMore ? r.cursor : undefined; } while (cursor); return vparse(blobs).get(base) || []; }
 async function vfetch(pathname) {
   if (vdata.has(pathname)) return vdata.get(pathname);
   for (let i = 0; i < 6; i++) {
@@ -115,7 +116,7 @@ async function bmutate(path, fn, empty) {
   for (let i = 0; i < 12; i++) {
     const { data, v, vs } = await vget(path, true);
     const next = fn(structuredClone(data || empty)); next._v = v + 1;
-    const pathname = `${base}@${VPAD(v + 1)}.json`;
+    const pathname = `${vdir(base)}${VPAD(v + 1)}.json`;
     try {
       await put(pathname, JSON.stringify(next), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: false, cacheControlMaxAge: 31536000 });
       vdata.set(pathname, next);
