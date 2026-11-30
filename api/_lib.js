@@ -129,6 +129,13 @@ export async function writeDoc(col, id, doc) {
   await bmutate(`db/${col}.json`, d => { d.docs = d.docs || {}; if (doc === null) delete d.docs[id]; else d.docs[id] = doc; return d; }, { docs: {} });
   if (!/^_?s_/.test(col)) { await bmutate('db/_meta.json', m => { m.revs = m.revs || {}; m.revs[col] = (m.revs[col] || 0) + 1; return m; }, { revs: {} }); metaCache.at = 0; }
 }
+// Write several docs of one collection at once (one storage round-trip on Blob). keep(doc) prunes old docs in the same write.
+export async function writeMany(col, docs, keep) {
+  const be = backend();
+  if (be === 'postgres') { for (const d of docs) await writeDoc(col, d.id, d); return; }
+  await bmutate(`db/${col}.json`, d => { d.docs = d.docs || {}; if (keep) for (const [k, v] of Object.entries(d.docs)) if (!keep(v)) delete d.docs[k]; for (const x of docs) d.docs[x.id] = x; return d; }, { docs: {} });
+  if (!/^_?s_/.test(col)) { await bmutate('db/_meta.json', m => { m.revs = m.revs || {}; m.revs[col] = (m.revs[col] || 0) + 1; return m; }, { revs: {} }); metaCache.at = 0; }
+}
 export async function readCol(col) {
   const be = backend();
   if (be === 'postgres') { const sql = await pg(); return (await sql`select data from docs where col = ${col} and not deleted`).map(x => x.data); }

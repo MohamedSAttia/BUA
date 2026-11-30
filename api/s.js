@@ -1,8 +1,8 @@
-import { body, send, sign, verify, cookie, hashPw, checkPw, readOne, readCol, writeDoc, backend } from './_lib.js';
+import { body, send, sign, verify, cookie, hashPw, checkPw, readOne, readCol, writeDoc, writeMany, backend } from './_lib.js';
 import { handle } from './_score.js';
 import crypto from 'node:crypto';
 
-const store = { readOne, readCol, writeDoc };
+const store = { readOne, readCol, writeDoc, writeMany };
 // Automatic WhatsApp notifications (WhatsApp Business Cloud API). Active only when WA_TOKEN and WA_PHONE_ID are set.
 // Messages to members who have not written to the number in the last 24h must use an approved template:
 // set WA_TEMPLATE (a template with one body variable {{1}}) and WA_LANG (default "ar").

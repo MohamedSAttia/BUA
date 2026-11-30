@@ -39,13 +39,19 @@ const FIELDS = {
 };
 
 let PUSH = null; // set per request by handle(): sends a WhatsApp message when the server is configured for it
+const KEEP_NOTIF = n => !(n.read && n.at < Date.now() - 45 * 864e5) && n.at > Date.now() - 180 * 864e5; // drop old notifications
 async function notify(store, to, text, mod, ref) {
-  try { for (const t of [...new Set(to)].filter(Boolean)) {
-    const id = rid(); await store.writeDoc('s_notif', id, { id, to: t, text: clean(text, 200), mod, ref, at: Date.now(), read: false });
-    if (PUSH) { try { const u = await store.readOne('s_users', t); if (u && u.active !== false && u.phone && u.waOpt !== false) await PUSH(u, clean(text, 200)); } catch (e) { console.error('whatsapp push failed', e); } }
-  } } catch (e) { console.error('notify failed', e); }
+  try {
+    const list = [...new Set(to)].filter(Boolean), now = Date.now();
+    const docs = list.map(t => ({ id: rid(), to: t, text: clean(text, 200), mod, ref, at: now, read: false }));
+    if (!docs.length) return;
+    if (store.writeMany) await store.writeMany('s_notif', docs, KEEP_NOTIF); else for (const d of docs) await store.writeDoc('s_notif', d.id, d);
+    if (PUSH) await Promise.allSettled(list.map(async t => { const u = await store.readOne('s_users', t); if (u && u.active !== false && u.phone && u.waOpt !== false) await PUSH(u, clean(text, 200)); }))
+      .then(rs => rs.filter(r => r.status === 'rejected').forEach(r => console.error('whatsapp push failed', r.reason)));
+  } catch (e) { console.error('notify failed', e); }
 }
-async function log(store, by, act, mod, ref, title) { try { const id = rid(); await store.writeDoc('s_log', id, { id, by, act, mod, ref, title: clean(title, 120), at: Date.now() }); } catch (e) { console.error('log write failed', e); } }
+async function log(store, by, act, mod, ref, title) { try { const id = rid(), doc = { id, by, act, mod, ref, title: clean(title, 120), at: Date.now() };
+  if (store.writeMany) await store.writeMany('s_log', [doc], l => l.at > Date.now() - 365 * 864e5); else await store.writeDoc('s_log', id, doc); } catch (e) { console.error('log write failed', e); } }
 
 export async function ensureAdmin(store, hp, adminPw) {
   const u = await store.readOne('s_users', ADMIN_ID);
@@ -186,7 +192,7 @@ export async function handle(store, hp, sessId, act, b) {
   }
   if (act === 'read') { // mark notifications read
     const all = (await store.readCol('s_notif')).filter(n => n.to === me.id && !n.read && (!b.id || n.id === b.id));
-    for (const n of all) await store.writeDoc('s_notif', n.id, { ...n, read: true });
+    if (store.writeMany) { if (all.length) await store.writeMany('s_notif', all.map(n => ({ ...n, read: true }))); } else for (const n of all) await store.writeDoc('s_notif', n.id, { ...n, read: true });
     return { status: 200, body: { ok: true } };
   }
   if (act === 'pw') {
