@@ -99,7 +99,7 @@ async function vlist(base) { const blobs = []; let cursor; do { const r = await 
 async function vfetch(pathname) {
   if (vdata.has(pathname)) return vdata.get(pathname);
   for (let i = 0; i < 6; i++) {
-    const r = await get(pathname, { access: 'private' }).catch(e => { if (/not.?found/i.test(String(e?.message || e?.name))) return null; throw e; });
+    const r = await get(pathname, { access: 'private', useCache: false }).catch(e => { if (/not.?found/i.test(String(e?.message || e?.name))) return null; throw e; });
     if (r && r.stream) { const d = JSON.parse(await new Response(r.stream).text() || 'null'); vdata.set(pathname, d); if (vdata.size > 300) vdata.delete(vdata.keys().next().value); return d; }
     await sleep(120 * (i + 1)); // a just-written version can take a moment to become readable
   }
