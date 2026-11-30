@@ -3,7 +3,21 @@ import { handle } from './_score.js';
 import crypto from 'node:crypto';
 
 const store = { readOne, readCol, writeDoc };
-const hp = { hash: async pw => hashPw(pw), check: async (pw, rec) => checkPw(pw, rec), adminPw: process.env.S_ADMIN_PASSWORD || '', tag: async v => crypto.createHash('sha256').update('bs:' + v).digest('hex').slice(0, 16) };
+// Automatic WhatsApp notifications (WhatsApp Business Cloud API). Active only when WA_TOKEN and WA_PHONE_ID are set.
+// Messages to members who have not written to the number in the last 24h must use an approved template:
+// set WA_TEMPLATE (a template with one body variable {{1}}) and WA_LANG (default "ar").
+async function waPush(user, text) {
+  const tpl = process.env.WA_TEMPLATE;
+  const payload = tpl
+    ? { messaging_product: 'whatsapp', to: user.phone, type: 'template', template: { name: tpl, language: { code: process.env.WA_LANG || 'ar' }, components: [{ type: 'body', parameters: [{ type: 'text', text }] }] } }
+    : { messaging_product: 'whatsapp', to: user.phone, type: 'text', text: { body: text + (process.env.SITE_URL ? '\n' + process.env.SITE_URL : '') } };
+  const r = await fetch(`https://graph.facebook.com/v21.0/${process.env.WA_PHONE_ID}/messages`, {
+    method: 'POST', headers: { Authorization: `Bearer ${process.env.WA_TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error('WhatsApp ' + r.status + ' ' + (await r.text()).slice(0, 200));
+}
+const hp = { hash: async pw => hashPw(pw), check: async (pw, rec) => checkPw(pw, rec), adminPw: process.env.S_ADMIN_PASSWORD || '', tag: async v => crypto.createHash('sha256').update('bs:' + v).digest('hex').slice(0, 16),
+  push: process.env.WA_TOKEN && process.env.WA_PHONE_ID ? waPush : null };
 const attempts = new Map();
 const ck = (t, age) => `bs_t=${t}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${age}`;
 

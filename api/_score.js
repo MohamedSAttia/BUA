@@ -12,7 +12,7 @@ export const MODS = [
 ];
 export const PRESETS = {
   full: { n: 'صلاحيات كاملة', p: () => Object.fromEntries(MODS.map(m => [m.k, { v: 1, a: m.viewOnly ? 0 : 1, e: m.viewOnly ? 0 : 1, d: m.viewOnly ? 0 : 1, ap: m.ap ? 1 : 0 }])) },
-  lead: { n: 'قيادي (عميد / رئيس قسم)', p: () => Object.fromEntries(MODS.map(m => [m.k, { v: 1, a: m.viewOnly ? 0 : 1, e: m.viewOnly ? 0 : 1, d: 0, ap: m.ap ? 1 : 0 }])) },
+  lead: { n: 'قيادي (عميد / رئيس قسم)', p: () => Object.fromEntries(MODS.map(m => [m.k, { v: 1, a: m.viewOnly ? 0 : 1, e: m.viewOnly ? 0 : 1, d: m.k === 'req' ? 1 : 0, ap: m.ap ? 1 : 0 }])) },
   staff: { n: 'موظف / عضو', p: () => ({ req: { v: 1, a: 1, e: 0, d: 0, ap: 0 }, task: { v: 1, a: 0, e: 0, d: 0 }, meet: { v: 1, a: 0, e: 0, d: 0 }, com: { v: 1 }, dec: { v: 1 }, let: { v: 0 }, pol: { v: 1 }, kpi: { v: 1, a: 0, e: 0, d: 0 }, rep: { v: 0 } }) },
   view: { n: 'اطلاع فقط', p: () => Object.fromEntries(MODS.map(m => [m.k, { v: m.k === 'rep' ? 0 : 1, a: 0, e: 0, d: 0, ap: 0 }])) }
 };
@@ -23,7 +23,9 @@ const ADMIN_ID = 'khaled';
 const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const clean = (s, n = 400) => String(s ?? '').slice(0, n);
 export const can = (u, mod, p) => !!(u && u.active !== false && (u.admin || u.perms?.[mod]?.[p]));
-const pub = u => u && ({ id: u.id, name: u.name, title: u.title || '', email: u.email || '', admin: !!u.admin, active: u.active !== false, perms: u.perms || {}, preset: u.preset || '' });
+const pub = u => u && ({ id: u.id, name: u.name, title: u.title || '', email: u.email || '', phone: u.phone || '', waOpt: u.waOpt !== false, admin: !!u.admin, active: u.active !== false, perms: u.perms || {}, preset: u.preset || '' });
+// WhatsApp number in international form without "+" (e.g. 9665XXXXXXXX). Saudi local numbers (05…/5…) are converted.
+export const normPhone = v => { let d = String(v ?? '').replace(/[^\d]/g, ''); if (d.startsWith('00')) d = d.slice(2); if (/^05\d{8}$/.test(d)) d = '966' + d.slice(1); else if (/^5\d{8}$/.test(d)) d = '966' + d; return /^\d{9,15}$/.test(d) ? d : ''; };
 
 const FIELDS = {
   req: ['title', 'type', 'applicant', 'details', 'status', 'due', 'priority', 'note'],
@@ -36,9 +38,11 @@ const FIELDS = {
   kpi: ['name', 'target', 'actual', 'unit', 'period', 'better', 'owner']
 };
 
+let PUSH = null; // set per request by handle(): sends a WhatsApp message when the server is configured for it
 async function notify(store, to, text, mod, ref) {
   try { for (const t of [...new Set(to)].filter(Boolean)) {
     const id = rid(); await store.writeDoc('s_notif', id, { id, to: t, text: clean(text, 200), mod, ref, at: Date.now(), read: false });
+    if (PUSH) { try { const u = await store.readOne('s_users', t); if (u && u.active !== false && u.phone && u.waOpt !== false) await PUSH(u, clean(text, 200)); } catch (e) { console.error('whatsapp push failed', e); } }
   } } catch (e) { console.error('notify failed', e); }
 }
 async function log(store, by, act, mod, ref, title) { try { const id = rid(); await store.writeDoc('s_log', id, { id, by, act, mod, ref, title: clean(title, 120), at: Date.now() }); } catch (e) { console.error('log write failed', e); } }
@@ -54,7 +58,7 @@ export async function ensureAdmin(store, hp, adminPw) {
 }
 
 export async function handle(store, hp, sessId, act, b) {
-  b = b || {};
+  b = b || {}; PUSH = hp?.push || null;
   if (act === 'login') {
     const id = clean(b.user, 60).trim().toLowerCase().replace(/^@/, '');
     let u = await store.readOne('s_users', id);
@@ -89,6 +93,7 @@ export async function handle(store, hp, sessId, act, b) {
       if (st === 'عند العميد') hist.push({ s: 'عند العميد', by: r.by, at: (r.at || Date.now()) + 864e5 });
       await store.writeDoc('s_req', r.id, { ...r, status: st, hist });
     }
+    if (me.preset === 'lead' && me.perms?.req && me.perms.req.d === 0 && !me.perms.req._d) { me.perms = { ...me.perms, req: { ...me.perms.req, d: 1, _d: 1 } }; await store.writeDoc('s_users', me.id, me); }
     if (me.preset && PRESETS[me.preset]) { const full = PRESETS[me.preset].p(); const miss = Object.keys(full).filter(k => !(me.perms || {})[k]);
       if (miss.length) { me.perms = { ...(me.perms || {}) }; for (const k of miss) me.perms[k] = full[k]; await store.writeDoc('s_users', me.id, me); } }
     if (me.admin && !(await store.readOne('s_meta', 'demo2'))) {
@@ -109,7 +114,8 @@ export async function handle(store, hp, sessId, act, b) {
       out[m] = docs;
     }
     const users = await store.readCol('s_users');
-    out.people = users.filter(u => u.active !== false).map(u => ({ id: u.id, name: u.name, title: u.title || '' }));
+    out.people = users.filter(u => u.active !== false).map(u => ({ id: u.id, name: u.name, title: u.title || '', phone: u.phone || '', ap: can(u, 'req', 'ap') }));
+    out.wa = !!hp?.push; // automatic WhatsApp notifications configured on the server
     if (me.admin) out.users = users.map(pub);
     out.org = (await store.readOne('s_meta', 'org')) || { name: 'القسم' };
     out.notif = (await store.readCol('s_notif')).filter(n => n.to === me.id).sort((a, b) => b.at - a.at).slice(0, 60);
@@ -157,9 +163,26 @@ export async function handle(store, hp, sessId, act, b) {
     return { status: 200, body: { ok: true, doc } };
   }
   if (act === 'del') {
-    const m = b.mod, c = COL[m]; if (!c || !can(me, m, 'd')) return { status: 403, body: { error: 'forbidden' } };
-    const old = await store.readOne(c, b.id); await store.writeDoc(c, b.id, null); await log(store, me.id, 'del', m, b.id, old?.title || old?.name);
+    const m = b.mod, c = COL[m]; if (!c) return { status: 400, body: { error: 'mod' } };
+    const old = await store.readOne(c, b.id);
+    // the applicant may withdraw their own request while nobody has decided on it yet
+    const ownOpen = m === 'req' && old && old.by === me.id && ['عند رئيس القسم', 'معاد للاستكمال'].includes(old.status);
+    if (!can(me, m, 'd') && !ownOpen) return { status: 403, body: { error: 'forbidden' } };
+    if (!old) return { status: 200, body: { ok: true, gone: true } };
+    await store.writeDoc(c, b.id, null); await log(store, me.id, 'del', m, b.id, old?.title || old?.name);
     return { status: 200, body: { ok: true } };
+  }
+  if (act === 'myPhone') {
+    if (b.phone && !normPhone(b.phone)) return { status: 400, body: { error: 'phone' } };
+    const doc = { ...me, phone: normPhone(b.phone), waOpt: b.waOpt !== false }; await store.writeDoc('s_users', me.id, doc);
+    return { status: 200, body: { ok: true, me: pub(doc) } };
+  }
+  if (act === 'waTest') {
+    if (!me.admin) return { status: 403, body: { error: 'forbidden' } };
+    if (!hp?.push) return { status: 400, body: { error: 'wa_off' } };
+    if (!me.phone) return { status: 400, body: { error: 'phone' } };
+    try { await hp.push(me, 'رسالة تجريبية من نظام متابعة أعمال القسم ✓'); return { status: 200, body: { ok: true } }; }
+    catch (e) { return { status: 502, body: { error: 'wa_fail', detail: String(e.message || e).slice(0, 300) } }; }
   }
   if (act === 'read') { // mark notifications read
     const all = (await store.readCol('s_notif')).filter(n => n.to === me.id && !n.read && (!b.id || n.id === b.id));
@@ -180,7 +203,8 @@ export async function handle(store, hp, sessId, act, b) {
     const old = await store.readOne('s_users', id);
     if (!old && !b.pass) return { status: 400, body: { error: 'pass' } };
     if (b.pass && String(b.pass).length < 10) return { status: 400, body: { error: 'weak' } };
-    const doc = { ...(old || {}), id, name: clean(u.name, 80) || id, title: clean(u.title, 80), email: clean(u.email, 120), preset: clean(u.preset, 20),
+    if (u.phone && !normPhone(u.phone)) return { status: 400, body: { error: 'phone' } };
+    const doc = { ...(old || {}), id, name: clean(u.name, 80) || id, title: clean(u.title, 80), email: clean(u.email, 120), phone: normPhone(u.phone), waOpt: u.waOpt !== false, preset: clean(u.preset, 20),
       admin: id === ADMIN_ID ? true : !!u.admin, active: id === ADMIN_ID ? true : u.active !== false, perms: u.perms || old?.perms || PRESETS.view.p(), at: old?.at || Date.now() };
     await store.writeDoc('s_users', id, doc);
     if (b.pass) await store.writeDoc('_s_auth', id, { id, ...(await hp.hash(b.pass)), temp: !!b.temp });
