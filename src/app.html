@@ -230,6 +230,9 @@ td{padding:14px 12px;border-bottom:1px solid var(--line)}tr.click{cursor:pointer
 .btn{transition:transform .1s,filter .15s,background .15s}.btn:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 @media print{.anim,.anim *{animation:none!important}.live,.stamp{display:none!important}}
+.busy [data-save],.busy [data-st],.busy [data-del],.busy [data-sign],.busy [data-minutes],.busy [data-resub],.busy [data-act=userSave],.busy [data-act=myWaSave]{opacity:.55;pointer-events:none;cursor:progress}
+.busy .md .ft [data-save]:after,.busy .md .ft [data-st]:after{content:"";width:14px;height:14px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;display:inline-block;margin-inline-start:8px;animation:spin .7s linear infinite;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -283,7 +286,7 @@ const pending=()=>(D.req||[]).filter(r=>PENDING.includes(r.status));
 const kBad=k=>{const t=+k.target,a=+k.actual;return isFinite(t)&&isFinite(a)&&k.actual!==''&&(k.better==='low'?a>t:a<t)};
 const kPct=k=>{const t=+k.target,a=+k.actual;if(!t)return 0;return Math.max(0,Math.min(100,Math.round(k.better==='low'?(t/Math.max(a,.0001))*100:(a/t)*100)))};
 function toast(t,bad){const e=document.createElement('div');e.className='toast';if(bad){e.style.background='var(--bad)';e.style.color='#fff'}e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
-const errMsg=e=>({phone:'رقم الواتساب غير صحيح — اكتبه مثل 05xxxxxxxx أو 9665xxxxxxxx',wa_off:'الإرسال الآلي عبر واتساب غير مفعّل على الخادم بعد',wa_fail:'تعذّر الإرسال عبر واتساب: '+(e.j?.detail||''),forbidden:'ليست لديك صلاحية لهذا الإجراء — اطلب من مدير النظام تفعيلها من «المستخدمون والإعدادات»',weak:'كلمة المرور يجب ألا تقل عن 10 أحرف',old:'كلمة المرور الحالية غير صحيحة',bad:'اسم المستخدم أو كلمة المرور غير صحيحة',too_many:'محاولات كثيرة، حاول بعد قليل',no_storage:'قاعدة البيانات غير مفعّلة على الخادم',pass:'اكتب كلمة مرور للمستخدم الجديد',id:'اسم الدخول غير صالح'}[e.message]||('حدث خطأ، حاول مرة أخرى'+(e.j&&e.j.detail?' ('+String(e.j.detail).slice(0,80)+')':'')));
+const errMsg=e=>({phone:'رقم الواتساب غير صحيح — اكتبه مثل 05xxxxxxxx أو 9665xxxxxxxx',wa_off:'الإرسال الآلي عبر واتساب غير مفعّل على الخادم بعد',wa_fail:'تعذّر الإرسال عبر واتساب: '+(e.j?.detail||''),forbidden:'ليست لديك صلاحية لهذا الإجراء — اطلب من مدير النظام تفعيلها من «المستخدمون والإعدادات»',weak:'كلمة المرور يجب ألا تقل عن 10 أحرف',old:'كلمة المرور الحالية غير صحيحة',bad:'اسم المستخدم أو كلمة المرور غير صحيحة',too_many:'محاولات كثيرة، حاول بعد قليل',no_storage:'قاعدة البيانات غير مفعّلة على الخادم',server:'تعذّر الحفظ على الخادم الآن — لم يُسجَّل شيء، أعد المحاولة بعد لحظات',pass:'اكتب كلمة مرور للمستخدم الجديد',id:'اسم الدخول غير صالح'}[e.message]||('حدث خطأ، حاول مرة أخرى'+(e.j&&e.j.detail?' ('+String(e.j.detail).slice(0,80)+')':'')));
 async function load(){try{D=await API('boot');render()}catch(e){D=null;renderLogin(e.code===401?'':errMsg(e))}}
 const credit='إعداد وفكرة وتصميم: د. خالد البلوي — جميع الحقوق محفوظة © 2026';
 
@@ -559,7 +562,9 @@ function userModal(id){const u=id?D.users.find(x=>x.id===id):{perms:PRESETS.staf
 function pwModal(force){modal(force?'اختر كلمة مرور جديدة':'تغيير كلمة المرور',`<div class="fg"><div class="f full"><label>كلمة المرور الحالية</label><input class="in" type="password" id="po" dir="ltr"></div><div class="f full"><label>كلمة المرور الجديدة (10 أحرف على الأقل)</label><input class="in" type="password" id="pn" dir="ltr" autocomplete="new-password"></div></div><div class="err" id="pe"></div>`,`<button class="btn pri lg" data-act="pwSave">حفظ</button>${force?'':'<button class="btn" data-act="close">إلغاء</button>'}`)}
 const genPw=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ',b='abcdefghijkmnpqrstuvwxyz',c='23456789',d='#@$%&*!?';const r=s=>s[crypto.getRandomValues(new Uint32Array(1))[0]%s.length];let p=r(a)+r(b)+r(c)+r(d);for(let i=0;i<10;i++)p+=r(a+b+c+d);return p.split('').sort(()=>Math.random()-.5).join('')};
 
-async function act(fn,ok){try{await fn();closeM();D=await API('boot');render();if(ok)toast(ok)}catch(e){toast(errMsg(e),1)}}
+let BUSY=false;
+async function act(fn,ok){if(BUSY)return;BUSY=true;document.body.classList.add('busy');const slow=setTimeout(()=>toast('جارٍ الحفظ…'),700);
+ try{await fn();closeM();D=await API('boot');render();if(ok)toast(ok)}catch(e){toast(errMsg(e),1)}finally{clearTimeout(slow);BUSY=false;document.body.classList.remove('busy')}}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-go],[data-act],[data-open],[data-new],[data-save],[data-del],[data-edit],[data-st],[data-flt],[data-user],[data-nt],[data-task],[data-kpi],[data-resub],[data-doc],[data-edit2],[data-minutes],[data-mtask],[data-ctask],[data-cmeet],[data-sign],[data-print],[data-letfrom],[data-wa],[data-repp],[data-repv]');
  if(POP&&!e.target.closest('#pop')&&!e.target.closest('[data-act=bell]')){POP=false;$('#pop')?.remove()}
  if(!t)return;const ds=t.dataset;

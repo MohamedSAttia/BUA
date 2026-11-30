@@ -1,15 +1,18 @@
 // Shared helpers: auth tokens, password hashing, storage (Neon Postgres if configured, else Vercel Blob).
 import crypto from 'node:crypto';
-import { put as _put, get as _get, del as _del } from '@vercel/blob';
+import { put as _put, get as _get, del as _del, list as _list } from '@vercel/blob';
 import fs from 'node:fs';
 import path from 'node:path';
 // Local development backend (BUA_LOCAL=1): JSON + files under .data/
 const LOCAL = () => process.env.BUA_LOCAL === '1' && !process.env.BLOB_READ_WRITE_TOKEN;
 const LD = () => path.join(process.cwd(), '.data');
 function lpath(p) { const f = path.join(LD(), p); fs.mkdirSync(path.dirname(f), { recursive: true }); return f; }
-async function put(p, data, o = {}) { if (!LOCAL()) return _put(p, data, o); const f = lpath(p); if (o.ifMatch && fs.existsSync(f) && String(fs.statSync(f).mtimeMs) !== o.ifMatch) throw new Error('precondition'); fs.writeFileSync(f, data); fs.writeFileSync(f + '.type', o.contentType || ''); return { pathname: p, etag: String(fs.statSync(f).mtimeMs) }; }
+async function put(p, data, o = {}) { if (!LOCAL()) return _put(p, data, o); const f = lpath(p); if (!o.allowOverwrite && !o.ifMatch && fs.existsSync(f)) throw new Error('This blob already exists'); if (o.ifMatch && fs.existsSync(f) && String(fs.statSync(f).mtimeMs) !== o.ifMatch) throw new Error('precondition'); fs.writeFileSync(f, data); fs.writeFileSync(f + '.type', o.contentType || ''); return { pathname: p, etag: String(fs.statSync(f).mtimeMs) }; }
 async function get(p, o = {}) { if (!LOCAL()) return _get(p, o); const f = lpath(p); if (!fs.existsSync(f)) return null; const b = fs.readFileSync(f); return { stream: new Blob([b]).stream(), blob: { etag: String(fs.statSync(f).mtimeMs), contentType: fs.existsSync(f + '.type') ? fs.readFileSync(f + '.type', 'utf8') : null } }; }
-async function del(p) { if (!LOCAL()) return _del(p); }
+async function del(p) { if (!LOCAL()) return _del(p); for (const x of [].concat(p)) { try { fs.unlinkSync(lpath(x)); fs.rmSync(lpath(x) + '.type', { force: true }); } catch {} } }
+async function list(o = {}) { if (!LOCAL()) return _list(o);
+  const out = []; const walk = d => { if (!fs.existsSync(d)) return; for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (!f.endsWith('.type')) out.push(path.relative(LD(), f).split(path.sep).join('/')); } };
+  walk(LD()); return { blobs: out.filter(x => x.startsWith(o.prefix || '')).sort().map(pathname => ({ pathname })), hasMore: false }; }
 
 export const COLS = ['tasks','requests','messages','notifications','standups','activities','meetings','kpis','accounts','settings','deanReports','letters','evidence','courses','surveys','theses','advising','archive','circulars','cmeetings','presence','mposts','risks','obligations','timesheets','files'];
 const SECRET = () => process.env.AUTH_SECRET || process.env.BLOB_READ_WRITE_TOKEN || 'dev-secret';
@@ -75,23 +78,60 @@ async function bput(path, data, etag) {
   if (r?.etag) seen[path] = { data, etag: r.etag };
   return r;
 }
+// Versioned storage: every write creates a NEW immutable file db/<col>@<version>.json (never overwritten, so a cache
+// can never serve an old copy of it). The newest version is found through list(), which reads the store's index,
+// not the CDN. Two writers racing for the same version number: the second gets "already exists" and retries on top.
+// Old single-file data (db/<col>.json) is read once as the starting point.
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const VPAD = n => String(n).padStart(10, '0');
+const vdata = new Map();          // pathname -> parsed JSON (immutable, safe to cache)
+let vindex = { at: 0, map: null }; // base -> [{v, pathname}] sorted, short-lived for reads
+function vparse(blobs, into = new Map()) {
+  for (const b of blobs) { const m = b.pathname.match(/^(.*)@(\d+)\.json$/); if (!m) continue; const a = into.get(m[1]) || []; a.push({ v: +m[2], pathname: b.pathname }); into.set(m[1], a); }
+  for (const a of into.values()) a.sort((x, y) => x.v - y.v); return into;
+}
+async function vlistAll() {
+  if (vindex.map && Date.now() - vindex.at < 700) return vindex.map;
+  const blobs = []; let cursor; do { const r = await list({ prefix: 'db/', limit: 1000, cursor }); blobs.push(...r.blobs); cursor = r.hasMore ? r.cursor : undefined; } while (cursor);
+  vindex = { at: Date.now(), map: vparse(blobs) }; return vindex.map;
+}
+async function vlist(base) { const blobs = []; let cursor; do { const r = await list({ prefix: base + '@', limit: 1000, cursor }); blobs.push(...r.blobs); cursor = r.hasMore ? r.cursor : undefined; } while (cursor); return vparse(blobs).get(base) || []; }
+async function vfetch(pathname) {
+  if (vdata.has(pathname)) return vdata.get(pathname);
+  for (let i = 0; i < 6; i++) {
+    const r = await get(pathname, { access: 'private' }).catch(e => { if (/not.?found/i.test(String(e?.message || e?.name))) return null; throw e; });
+    if (r && r.stream) { const d = JSON.parse(await new Response(r.stream).text() || 'null'); vdata.set(pathname, d); if (vdata.size > 300) vdata.delete(vdata.keys().next().value); return d; }
+    await sleep(120 * (i + 1)); // a just-written version can take a moment to become readable
+  }
+  throw new Error('version not readable: ' + pathname);
+}
+async function vget(path, fresh = false) {
+  const base = path.replace(/\.json$/, ''); const vs = fresh ? await vlist(base) : ((await vlistAll()).get(base) || []);
+  if (vs.length) { const last = vs.at(-1); return { data: await vfetch(last.pathname), v: last.v, vs }; }
+  const { data } = await bget(path); return { data, v: data?._v || 0, vs }; // first use: old single-file data
+}
 async function bmutate(path, fn, empty) {
+  const base = path.replace(/\.json$/, '');
   for (let i = 0; i < 12; i++) {
-    const { data, etag } = await bget(path);
-    const base = data || structuredClone(empty);
-    const next = fn(structuredClone(base)); next._v = (base._v || 0) + 1;
-    try { await bput(path, next, etag); return next; }
-    catch (e) {
+    const { data, v, vs } = await vget(path, true);
+    const next = fn(structuredClone(data || empty)); next._v = v + 1;
+    const pathname = `${base}@${VPAD(v + 1)}.json`;
+    try {
+      await put(pathname, JSON.stringify(next), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: false, cacheControlMaxAge: 31536000 });
+      vdata.set(pathname, next);
+      if (vindex.map) { const a = (vindex.map.get(base) || []).concat({ v: v + 1, pathname }); vindex.map.set(base, a); }
+      const old = vs.filter(x => x.v < v + 1 - 4).map(x => x.pathname); if (old.length) del(old).catch(() => {}); // keep the last few versions
+      return next;
+    } catch (e) {
       if (i === 11) throw e;
-      delete seen[path];
-      await new Promise(r => setTimeout(r, Math.min(1500, 80 * 2 ** i) * (0.6 + Math.random() * 0.8)));
+      await sleep(Math.min(1200, 60 * 2 ** i) * (0.6 + Math.random() * 0.8));
     }
   }
 }
 let metaCache = { at: 0, v: null };
 async function metaRevs() {
   if (Date.now() - metaCache.at < 1500 && metaCache.v) return metaCache.v;
-  const { data } = await bget('db/_meta.json'); metaCache = { at: Date.now(), v: data?.revs || {} }; return metaCache.v;
+  const { data } = await vget('db/_meta.json'); metaCache = { at: Date.now(), v: data?.revs || {} }; return metaCache.v;
 }
 const colCache = {};
 
@@ -115,7 +155,7 @@ export async function readChanged(cursor) {
     if (first || r !== (prev[c] || 0)) {
       if (!r) { out[c] = []; continue; }
       if (colCache[c]?.rev === r) { out[c] = colCache[c].docs; continue; }
-      const { data } = await bget(`db/${c}.json`); const docs = Object.values(data?.docs || {}); colCache[c] = { rev: r, docs }; out[c] = docs;
+      const { data } = await vget(`db/${c}.json`); const docs = Object.values(data?.docs || {}); colCache[c] = { rev: r, docs }; out[c] = docs;
     }
   }
   return { cursor: JSON.stringify(revs), cols: out };
@@ -139,11 +179,11 @@ export async function writeMany(col, docs, keep) {
 export async function readCol(col) {
   const be = backend();
   if (be === 'postgres') { const sql = await pg(); return (await sql`select data from docs where col = ${col} and not deleted`).map(x => x.data); }
-  const { data } = await bget(`db/${col}.json`); return Object.values(data?.docs || {});
+  const { data } = await vget(`db/${col}.json`); return Object.values(data?.docs || {});
 }
 export async function readOne(col, id) {
   const be = backend();
   if (be === 'postgres') { const sql = await pg(); const r = await sql`select data from docs where col = ${col} and id = ${id} and not deleted`; return r[0]?.data || null; }
-  const { data } = await bget(`db/${col}.json`); return data?.docs?.[id] || null;
+  const { data } = await vget(`db/${col}.json`); return data?.docs?.[id] || null;
 }
 export { put as blobPut, get as blobGet, del as blobDel };

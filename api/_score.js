@@ -120,6 +120,7 @@ export async function handle(store, hp, sessId, act, b) {
       out[m] = docs;
     }
     const users = await store.readCol('s_users');
+    if (me.admin) for (const u of users) if (u.id !== me.id && u.preset === 'lead' && u.perms?.req && u.perms.req.d === 0 && !u.perms.req._d) { u.perms = { ...u.perms, req: { ...u.perms.req, d: 1, _d: 1 } }; try { await store.writeDoc('s_users', u.id, u); } catch (e) { console.error('lead upgrade failed', e); } }
     out.people = users.filter(u => u.active !== false).map(u => ({ id: u.id, name: u.name, title: u.title || '', phone: u.phone || '', ap: can(u, 'req', 'ap') }));
     out.wa = !!hp?.push; // automatic WhatsApp notifications configured on the server
     if (me.admin) out.users = users.map(pub);
