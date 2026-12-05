@@ -34,7 +34,7 @@ const ADMIN_ID = 'khaled';
 const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const clean = (s, n = 400) => String(s ?? '').slice(0, n);
 export const can = (u, mod, p) => !!(u && u.active !== false && (u.admin || u.perms?.[mod]?.[p]));
-const pub = u => u && ({ id: u.id, name: u.name, title: u.title || '', email: u.email || '', phone: u.phone || '', waOpt: u.waOpt !== false, admin: !!u.admin, active: u.active !== false, perms: u.perms || {}, preset: u.preset || '' });
+const pub = u => u && ({ id: u.id, name: u.name, title: u.title || '', email: u.email || '', phone: u.phone || '', waOpt: u.waOpt !== false, photo: u.photo || '', admin: !!u.admin, active: u.active !== false, perms: u.perms || {}, preset: u.preset || '' });
 // WhatsApp number in international form without "+" (e.g. 9665XXXXXXXX). Saudi local numbers (05…/5…) are converted.
 export const normPhone = v => { let d = String(v ?? '').replace(/[^\d]/g, ''); if (d.startsWith('00')) d = d.slice(2); if (/^05\d{8}$/.test(d)) d = '966' + d.slice(1); else if (/^5\d{8}$/.test(d)) d = '966' + d; return /^\d{9,15}$/.test(d) ? d : ''; };
 
@@ -155,7 +155,7 @@ export async function handle(store, hp, sessId, act, b) {
     out.zoom = !!ZOOM;
     const users = await store.readCol('s_users');
     if (me.admin) for (const u of users) if (u.id !== me.id && u.preset === 'lead' && u.perms?.req && u.perms.req.d === 0 && !u.perms.req._d) { u.perms = { ...u.perms, req: { ...u.perms.req, d: 1, _d: 1 } }; try { await store.writeDoc('s_users', u.id, u); } catch (e) { console.error('lead upgrade failed', e); } }
-    out.people = users.filter(u => u.active !== false).map(u => ({ id: u.id, name: u.name, title: u.title || '', phone: u.phone || '', ap: can(u, 'req', 'ap') }));
+    out.people = users.filter(u => u.active !== false).map(u => ({ id: u.id, name: u.name, title: u.title || '', phone: u.phone || '', photo: u.photo || '', ap: can(u, 'req', 'ap') }));
     out.wa = !!hp?.push; // automatic WhatsApp notifications configured on the server
     if (me.admin) out.users = users.map(pub);
     out.org = (await store.readOne('s_meta', 'org')) || { name: 'القسم' };
@@ -319,6 +319,12 @@ export async function handle(store, hp, sessId, act, b) {
     const w = {}; for (const k of Object.keys(EVALW0)) w[k] = Math.max(0, Math.min(100, Math.round(+b.w?.[k] || 0)));
     if (!Object.values(w).some(Boolean)) return { status: 400, body: { error: 'weights' } };
     await store.writeDoc('s_meta', 'evalw', { id: 'evalw', w }); await log(store, me.id, 'edit', 'eval', 'evalw', 'أوزان مؤشرات تقييم الأداء', { det: Object.entries(w).map(([k, v]) => k + ' ' + v + '%').join(' · ') });
+    return { status: 200, body: { ok: true } };
+  }
+  if (act === 'myPhoto') { // profile photo: small JPEG data URL resized in the browser
+    const ph = String(b.photo || ''); if (ph && (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(ph) || ph.length > 120000)) return { status: 400, body: { error: 'photo' } };
+    const tid = me.admin && b.id ? clean(b.id, 40) : me.id; const u = tid === me.id ? me : await store.readOne('s_users', tid); if (!u) return { status: 404, body: { error: 'gone' } };
+    const doc = { ...u, photo: ph }; await store.writeDoc('s_users', u.id, doc); await log(store, me.id, 'edit', 'users', u.id, 'صورة الملف الشخصي: ' + u.name);
     return { status: 200, body: { ok: true } };
   }
   if (act === 'myPhone') {
