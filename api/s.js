@@ -16,8 +16,25 @@ async function waPush(user, text) {
     body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error('WhatsApp ' + r.status + ' ' + (await r.text()).slice(0, 200));
 }
+// Zoom meetings for committees (Server-to-Server OAuth app). Active only when ZOOM_ACCOUNT_ID, ZOOM_CLIENT_ID and ZOOM_CLIENT_SECRET are set.
+let zoomTok = { v: '', exp: 0 };
+async function zoomCreate({ topic, date, time, agenda }) {
+  if (Date.now() > zoomTok.exp) {
+    const r = await fetch(`https://zoom.us/oauth/token?grant_type=account_credentials&account_id=${encodeURIComponent(process.env.ZOOM_ACCOUNT_ID)}`, {
+      method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(process.env.ZOOM_CLIENT_ID + ':' + process.env.ZOOM_CLIENT_SECRET).toString('base64') }, signal: AbortSignal.timeout(8000) });
+    const j = await r.json().catch(() => ({})); if (!r.ok || !j.access_token) throw new Error('Zoom auth ' + r.status + ' ' + (j.reason || j.error || ''));
+    zoomTok = { v: j.access_token, exp: Date.now() + ((j.expires_in || 3600) - 120) * 1000 };
+  }
+  const r = await fetch(`https://api.zoom.us/v2/users/${encodeURIComponent(process.env.ZOOM_USER || 'me')}/meetings`, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + zoomTok.v, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(8000),
+    body: JSON.stringify({ topic: String(topic || 'اجتماع لجنة').slice(0, 190), type: 2, start_time: `${date || new Date().toISOString().slice(0, 10)}T${time || '10:00'}:00`, timezone: process.env.ZOOM_TZ || 'Asia/Riyadh',
+      duration: 60, agenda: String(agenda || '').slice(0, 1900), settings: { join_before_host: false, waiting_room: true, mute_upon_entry: true } }) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error('Zoom ' + r.status + ' ' + (j.message || ''));
+  return j;
+}
 const hp = { hash: async pw => hashPw(pw), check: async (pw, rec) => checkPw(pw, rec), adminPw: process.env.S_ADMIN_PASSWORD || '', tag: async v => crypto.createHash('sha256').update('bs:' + v).digest('hex').slice(0, 16),
-  push: process.env.WA_TOKEN && process.env.WA_PHONE_ID ? waPush : null };
+  push: process.env.WA_TOKEN && process.env.WA_PHONE_ID ? waPush : null,
+  zoom: process.env.ZOOM_ACCOUNT_ID && process.env.ZOOM_CLIENT_ID && process.env.ZOOM_CLIENT_SECRET ? zoomCreate : null };
 const attempts = new Map();
 const ck = (t, age) => `bs_t=${t}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${age}`;
 

@@ -16,7 +16,18 @@ export const PRESETS = {
   staff: { n: 'موظف / عضو', p: () => ({ req: { v: 1, a: 1, e: 0, d: 0, ap: 0 }, task: { v: 1, a: 0, e: 0, d: 0 }, meet: { v: 1, a: 0, e: 0, d: 0 }, com: { v: 1 }, dec: { v: 1 }, let: { v: 0 }, pol: { v: 1 }, kpi: { v: 1, a: 0, e: 0, d: 0 }, rep: { v: 0 } }) },
   view: { n: 'اطلاع فقط', p: () => Object.fromEntries(MODS.map(m => [m.k, { v: m.k === 'rep' ? 0 : 1, a: 0, e: 0, d: 0, ap: 0 }])) }
 };
-const COL = { req: 's_req', task: 's_task', kpi: 's_kpi', meet: 's_meet', com: 's_com', dec: 's_dec', let: 's_let', pol: 's_pol' };
+const COL = { req: 's_req', task: 's_task', kpi: 's_kpi', meet: 's_meet', com: 's_com', dec: 's_dec', let: 's_let', pol: 's_pol', act: 's_act', cdoc: 's_cdoc', crep: 's_crep' };
+// ---- committees (Scrum of Scrums): each committee is a team; its chair, rapporteurs (secs) and members hold roles inside it only ----
+export const CMODS = ['act', 'cdoc', 'crep']; // activities & evidence, annual plan / regulations, periodic reports
+export const TSTAT = ['لم تبدأ', 'جارية', 'قيد المراجعة', 'مكتملة'];
+export const EVALW0 = { qty: 25, wt: 25, time: 25, qual: 25 };
+export const cIds = v => String(v || '').split(',').filter(Boolean);
+// role of user u inside committee c: head (head of department = system administrator) | chair | sec (rapporteur) | member | ''
+export const comRole = (u, c) => !u || !c ? '' : u.admin ? 'head' : c.chair === u.id ? 'chair' : cIds(c.secs).includes(u.id) ? 'sec' : cIds(c.members).includes(u.id) ? 'member' : '';
+export const isMgr = r => r === 'head' || r === 'chair' || r === 'sec';
+export const comMembers = c => c ? [...new Set([c.chair, ...cIds(c.secs), ...cIds(c.members)].filter(Boolean))] : [];
+const FILE_OK = /^(application\/pdf|image\/(png|jpe?g|gif|webp)|application\/msword|application\/vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet|presentationml\.presentation)|application\/vnd\.ms-(excel|powerpoint)|text\/plain|text\/csv)$/;
+const sanFiles = v => (Array.isArray(v) ? v : []).filter(f => f && /^f_[a-z0-9]+$/.test(f.id)).slice(0, 30).map(f => ({ id: f.id, name: clean(f.name, 120), type: clean(f.type, 120), size: +f.size || 0 }));
 export const FLOW = ['تقديم الطلب', 'عند رئيس القسم', 'عند العميد', 'معتمد'];
 export const PENDING = ['عند رئيس القسم', 'عند العميد'];
 const ADMIN_ID = 'khaled';
@@ -29,16 +40,19 @@ export const normPhone = v => { let d = String(v ?? '').replace(/[^\d]/g, ''); i
 
 const FIELDS = {
   req: ['title', 'type', 'applicant', 'details', 'status', 'due', 'priority', 'note'],
-  task: ['title', 'owner', 'due', 'status', 'priority', 'details', 'progress', 'com', 'meet'],
-  meet: ['title', 'date', 'time', 'place', 'com', 'attendees', 'agenda', 'minutes', 'status'],
-  com: ['name', 'chair', 'members', 'mission', 'color'],
+  task: ['title', 'owner', 'due', 'status', 'priority', 'details', 'progress', 'com', 'meet', 'start', 'w', 'q'],
+  meet: ['title', 'date', 'time', 'place', 'com', 'attendees', 'agenda', 'minutes', 'status', 'zoom', 'zoomJoin'],
+  com: ['name', 'chair', 'members', 'secs', 'mission', 'color'],
+  act: ['com', 'title', 'date', 'kind', 'details', 'report', 'status', 'files'],
+  cdoc: ['com', 'kind', 'title', 'year', 'note', 'files'],
+  crep: ['com', 'period', 'from', 'to', 'done', 'issues', 'next', 'files', 'status', 'headNote'],
   dec: ['title', 'no', 'date', 'until', 'body', 'audience'],
   let: ['subject', 'to', 'body', 'ref', 'status'],
   pol: ['title', 'cat', 'body'],
   kpi: ['name', 'target', 'actual', 'unit', 'period', 'better', 'owner']
 };
 
-let PUSH = null; // set per request by handle(): sends a WhatsApp message when the server is configured for it
+let PUSH = null, ZOOM = null; // set per request by handle(): sends a WhatsApp message when the server is configured for it
 const KEEP_NOTIF = n => !(n.read && n.at < Date.now() - 45 * 864e5) && n.at > Date.now() - 180 * 864e5; // drop old notifications
 async function notify(store, to, text, mod, ref) {
   try {
@@ -50,7 +64,7 @@ async function notify(store, to, text, mod, ref) {
       .then(rs => rs.filter(r => r.status === 'rejected').forEach(r => console.error('whatsapp push failed', r.reason)));
   } catch (e) { console.error('notify failed', e); }
 }
-async function log(store, by, act, mod, ref, title) { try { const id = rid(), doc = { id, by, act, mod, ref, title: clean(title, 120), at: Date.now() };
+async function log(store, by, act, mod, ref, title, extra) { try { const id = rid(), doc = { id, by, act, mod, ref, title: clean(title, 120), at: Date.now(), ...(extra || {}) };
   if (store.writeMany) await store.writeMany('s_log', [doc], l => l.at > Date.now() - 365 * 864e5); else await store.writeDoc('s_log', id, doc); } catch (e) { console.error('log write failed', e); } }
 
 export async function ensureAdmin(store, hp, adminPw) {
@@ -64,7 +78,7 @@ export async function ensureAdmin(store, hp, adminPw) {
 }
 
 export async function handle(store, hp, sessId, act, b) {
-  b = b || {}; PUSH = hp?.push || null;
+  b = b || {}; PUSH = hp?.push || null; ZOOM = hp?.zoom || null;
   if (act === 'login') {
     const id = clean(b.user, 60).trim().toLowerCase().replace(/^@/, '');
     let u = await store.readOne('s_users', id);
@@ -114,11 +128,31 @@ export async function handle(store, hp, sessId, act, b) {
     }
     } catch (e) { console.error('boot upgrade failed', e); }
     const out = { me: pub(me), mods: MODS, presets: Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, v.n])) };
-    for (const [m, c] of Object.entries(COL)) if (can(me, m, 'v') || (m === 'task')) {
+    const coms = await store.readCol('s_com'), comOf = id => coms.find(x => x.id === id);
+    const myComs = coms.filter(c => comRole(me, c));
+    // central board of committee work: head of department, leaders (dean) and every committee chair
+    const central = me.admin || can(me, 'com', 'e') || coms.some(c => c.chair === me.id);
+    for (const [m, c] of Object.entries(COL)) {
+      if (CMODS.includes(m)) { // committee-scoped: only the committee's own people; periodic reports go to the head of department only
+        out[m] = (await store.readCol(c)).filter(x => { const r = comRole(me, comOf(x.com)); return r && (m !== 'crep' || r !== 'member'); }); continue; }
+      if (!(can(me, m, 'v') || m === 'task' || (m === 'meet' && myComs.length) || (m === 'com' && myComs.length))) continue;
       let docs = await store.readCol(c);
-      if (!can(me, m, 'v')) docs = docs.filter(d => d.owner === me.id); // tasks assigned to me are always visible
+      if (m === 'task') docs = docs.flatMap(t => {
+        const cc = t.com && comOf(t.com);
+        if (cc) { // committee task: assignment details stay inside the committee
+          if (comRole(me, cc) || t.owner === me.id) return [t];
+          return central ? [{ id: t.id, title: t.title, com: t.com, status: t.status, progress: t.progress, due: t.due, start: t.start, priority: t.priority, w: t.w, doneAt: t.doneAt, at: t.at, upd: t.upd, owner: '', _hid: 1 }] : [];
+        }
+        return can(me, 'task', 'v') || t.owner === me.id ? [t] : []; // tasks assigned to me are always visible
+      });
+      if (m === 'meet') docs = docs.filter(x => can(me, 'meet', 'v') || (x.com && comRole(me, comOf(x.com))) || cIds(x.attendees).includes(me.id))
+        .map(x => (x.zoomStart && !(x.by === me.id || me.admin || isMgr(comRole(me, comOf(x.com))))) ? { ...x, zoomStart: '' } : x);
+      if (m === 'com' && !can(me, 'com', 'v')) docs = docs.filter(x => comRole(me, x));
       out[m] = docs;
     }
+    out.central = central;
+    out.evalw = { ...EVALW0, ...((await store.readOne('s_meta', 'evalw'))?.w || {}) };
+    out.zoom = !!ZOOM;
     const users = await store.readCol('s_users');
     if (me.admin) for (const u of users) if (u.id !== me.id && u.preset === 'lead' && u.perms?.req && u.perms.req.d === 0 && !u.perms.req._d) { u.perms = { ...u.perms, req: { ...u.perms.req, d: 1, _d: 1 } }; try { await store.writeDoc('s_users', u.id, u); } catch (e) { console.error('lead upgrade failed', e); } }
     out.people = users.filter(u => u.active !== false).map(u => ({ id: u.id, name: u.name, title: u.title || '', phone: u.phone || '', ap: can(u, 'req', 'ap') }));
@@ -134,13 +168,55 @@ export async function handle(store, hp, sessId, act, b) {
     const d = b.doc || {}; const old = d.id ? await store.readOne(c, d.id) : null;
     const isOwnTask = m === 'task' && old && old.owner === me.id;
     const isOwnReturned = m === 'req' && old && old.by === me.id && old.status === 'معاد للاستكمال';
-    if (old ? !(can(me, m, 'e') || isOwnTask || isOwnReturned || (m === 'req' && can(me, m, 'ap'))) : !can(me, m, 'a')) return { status: 403, body: { error: 'forbidden' } };
+    // committee-scoped permissions: a committee's chair / rapporteur manage its work; members update their own tasks
+    const coms = await store.readCol('s_com'), comOf = id => coms.find(x => x.id === id);
+    const oldCom = old?.com ? comOf(old.com) || null : null;
+    const newCom = comOf(('com' in d ? clean(d.com, 60) : old?.com) || '') || null;
+    const rOld = comRole(me, oldCom), rNew = comRole(me, newCom);
+    let cmode = null; // null = module permissions apply | full | own | chairEdit | deny
+    if (m === 'task' && (oldCom || newCom)) {
+      if (oldCom) cmode = isMgr(rOld) && (!newCom || newCom === oldCom || isMgr(rNew)) ? 'full' : isOwnTask ? 'own' : 'deny';
+      else cmode = isMgr(rNew) && (!old || can(me, 'task', 'e')) ? 'full' : 'deny';
+    } else if (m === 'meet' && (oldCom || newCom)) {
+      cmode = (old ? can(me, 'meet', 'e') || isMgr(rOld) : can(me, 'meet', 'a') || isMgr(rNew)) ? 'full' : 'deny';
+    } else if (m === 'com' && old && !can(me, 'com', 'e')) {
+      cmode = old.chair === me.id ? 'chairEdit' : 'deny';
+    } else if (CMODS.includes(m)) {
+      if (!newCom || !rNew || (old && old.com !== newCom.id)) cmode = 'deny';
+      else if (m === 'act') cmode = !old || isMgr(rNew) || old.by === me.id ? 'full' : 'deny';
+      else if (m === 'cdoc') cmode = isMgr(rNew) ? 'full' : 'deny';
+      else cmode = !old ? (isMgr(rNew) ? 'full' : 'deny') : rNew === 'head' || ((old.by === me.id || rNew === 'chair') && old.status !== 'تمت المراجعة') ? 'full' : 'deny';
+    }
+    if (cmode === 'deny') return { status: 403, body: { error: 'forbidden' } };
+    if (!cmode && (old ? !(can(me, m, 'e') || isOwnTask || isOwnReturned || (m === 'req' && can(me, m, 'ap'))) : !can(me, m, 'a'))) return { status: 403, body: { error: 'forbidden' } };
     const doc = { ...(old || {}), id: old?.id || rid() };
-    for (const f of FIELDS[m]) if (f in d) doc[f] = clean(d[f], ['body', 'details', 'agenda', 'minutes', 'mission'].includes(f) ? 4000 : 300);
+    for (const f of FIELDS[m]) if (f in d) {
+      if (f === 'files') { doc.files = sanFiles(d.files); continue; }
+      doc[f] = clean(d[f], ['body', 'details', 'agenda', 'minutes', 'mission', 'report', 'done', 'issues', 'next', 'note', 'headNote'].includes(f) ? 4000 : 300);
+    }
+    if (m === 'task') {
+      if ('w' in d) doc.w = String(Math.min(5, Math.max(1, Math.round(+d.w) || 3)));
+      if ('q' in d) doc.q = d.q === '' ? '' : String(Math.min(5, Math.max(1, Math.round(+d.q) || 0)));
+      if (cmode === 'own') { for (const f of FIELDS.task) if (!['status', 'progress'].includes(f)) doc[f] = old[f]; if (doc.status === 'مكتملة' && old.status !== 'مكتملة') doc.status = 'قيد المراجعة'; }
+      if (cmode === 'full' && !['head', 'chair'].includes(rNew || rOld)) doc.q = old?.q || ''; // quality rating: head of department or chair
+      if (newCom && doc.owner && !comMembers(newCom).includes(doc.owner)) return { status: 400, body: { error: 'owner' } };
+      if (doc.status && !TSTAT.includes(doc.status)) doc.status = old?.status || 'لم تبدأ';
+      if (doc.status === 'مكتملة') { doc.progress = '100'; if (old?.status !== 'مكتملة' || !doc.doneAt) doc.doneAt = Date.now(); } else delete doc.doneAt;
+    }
+    if (cmode === 'chairEdit') { for (const f of ['name', 'chair', 'color']) doc[f] = old[f]; }
+    if (m === 'com') { doc.members = cIds(doc.members).filter(x => x !== doc.chair).join(','); doc.secs = cIds(doc.secs).filter(x => x !== doc.chair).join(','); }
+    if (m === 'crep') {
+      if (rNew !== 'head') doc.headNote = old?.headNote || '';
+      if (!old) doc.status = d.status === 'مسودة' ? 'مسودة' : 'مرسل';
+      else if (rNew !== 'head') { if (!['مسودة', 'مرسل'].includes(doc.status)) doc.status = old.status; }
+      else if (doc.status === 'تمت المراجعة' && old.status !== 'تمت المراجعة') { doc.revBy = me.id; doc.revAt = Date.now(); }
+      if (doc.status === 'مرسل' && old?.status !== 'مرسل') doc.sentAt = Date.now();
+    }
+    if (m === 'act' && !old && !doc.status) doc.status = 'منفذ';
     // approval changes need approval permission
     if (m === 'req' && old && d.status && d.status !== old.status && !can(me, 'req', 'ap') && !(isOwnReturned && d.status === 'عند رئيس القسم')) return { status: 403, body: { error: 'forbidden' } };
     if (m === 'req' && isOwnReturned && !can(me, 'req', 'e') && !can(me, 'req', 'ap')) doc.status = 'عند رئيس القسم';
-    if (isOwnTask && !can(me, m, 'e')) { for (const f of FIELDS.task) if (!['status', 'progress'].includes(f)) doc[f] = old[f]; }
+    if (!cmode && isOwnTask && !can(me, m, 'e')) { for (const f of FIELDS.task) if (!['status', 'progress'].includes(f)) doc[f] = old[f]; }
     if (!old) { doc.by = me.id; doc.at = Date.now(); if (m === 'req') doc.status = 'عند رئيس القسم'; if (m === 'task' && !doc.status) doc.status = 'لم تبدأ'; }
     if (m === 'let') {
       if (!old) doc.status = 'مسودة';
@@ -151,8 +227,30 @@ export async function handle(store, hp, sessId, act, b) {
     doc.upd = Date.now(); doc.updBy = me.id;
     if (m === 'req' && old && doc.status !== old.status) { doc.hist = [...(old.hist || []), { s: doc.status, by: me.id, at: Date.now(), note: clean(d.note, 300) }]; }
     if (m === 'req' && !old) doc.hist = [{ s: 'تقديم الطلب', by: me.id, at: Date.now() }, { s: doc.status, by: me.id, at: Date.now() }];
+    let zoomErr = '';
+    if (m === 'meet' && doc.zoom === '1' && !doc.zoomJoin) { // virtual meeting on Zoom
+      if (!ZOOM) zoomErr = 'zoom_off';
+      else try { const z = await ZOOM({ topic: doc.title, date: doc.date, time: doc.time, agenda: doc.agenda });
+        doc.zoomJoin = z.join_url; doc.zoomStart = z.start_url; doc.zoomId = String(z.id || ''); doc.zoomPw = z.password || ''; if (!doc.place) doc.place = 'Zoom'; }
+      catch (e) { console.error('zoom create failed', e); zoomErr = String(e.message || e).slice(0, 200); }
+    }
     await store.writeDoc(c, doc.id, doc);
-    await log(store, me.id, old ? 'edit' : 'add', m, doc.id, doc.title || doc.name);
+    // audit trail: what changed, by whom, in which committee
+    const cid = doc.com || (m === 'com' ? doc.id : '');
+    const det = [];
+    if (m === 'task') {
+      if (doc.owner && (!old || old.owner !== doc.owner)) det.push('إسناد إلى ' + doc.owner);
+      if (old && old.status !== doc.status) det.push(`الحالة: ${old.status || '—'} ← ${doc.status}`);
+      if (old && old.progress !== doc.progress && doc.status !== 'مكتملة') det.push(`الإنجاز ${doc.progress || 0}%`);
+      if (doc.q && doc.q !== (old?.q || '')) det.push('تقييم الجودة ' + doc.q + '/5');
+      if (old && old.due !== doc.due) det.push('الموعد ← ' + (doc.due || '—'));
+    }
+    if (m === 'com' && old) { const added = comMembers(doc).filter(x => !comMembers(old).includes(x)), gone = comMembers(old).filter(x => !comMembers(doc).includes(x));
+      if (added.length) det.push('إضافة أعضاء: ' + added.join('، ')); if (gone.length) det.push('إزالة أعضاء: ' + gone.join('، ')); }
+    if (m === 'crep') det.push(`${doc.period || ''} · ${doc.status}`);
+    if (['act', 'cdoc', 'crep'].includes(m) && doc.files?.length !== (old?.files?.length || 0)) det.push(`المرفقات: ${doc.files?.length || 0}`);
+    const lact = !old ? 'add' : m === 'task' && old.owner !== doc.owner ? 'assign' : (m === 'task' && old.status !== doc.status) ? 'status' : m === 'crep' && old.status !== doc.status ? (doc.status === 'تمت المراجعة' ? 'review' : 'report') : 'edit';
+    await log(store, me.id, m === 'crep' && !old ? 'report' : lact, m, doc.id, doc.title || doc.name || doc.subject || (m === 'crep' ? 'تقرير ' + (doc.period || '') : ''), { com: cid, det: det.join(' · ') });
     // notifications
     const users = (await store.readCol('s_users')).filter(u => u.active !== false && u.id !== me.id);
     if (m === 'task' && doc.owner && (!old || old.owner !== doc.owner) && doc.owner !== me.id) await notify(store, [doc.owner], 'أُسندت إليك مهمة: ' + doc.title, 'task', doc.id);
@@ -167,16 +265,60 @@ export async function handle(store, hp, sessId, act, b) {
     if (m === 'com' && doc.chair && (!old || old.chair !== doc.chair) && doc.chair !== me.id) await notify(store, [doc.chair], 'تم تعيينك رئيساً لـ ' + doc.name, 'com', doc.id);
     if (m === 'kpi') { const t = +doc.target, a = +doc.actual; const bad = isFinite(t) && isFinite(a) && (doc.better === 'low' ? a > t : a < t);
       if (bad) await notify(store, users.filter(u => u.admin || can(u, 'kpi', 'e')).map(u => u.id), `مؤشر دون المستهدف: ${doc.name} (${a} من ${t})`, 'kpi', doc.id); }
-    return { status: 200, body: { ok: true, doc } };
+    // committee notifications
+    const mgrs = cc => cc ? [cc.chair, ...cIds(cc.secs)].filter(x => x && x !== me.id) : [];
+    const heads = users.filter(u => u.admin).map(u => u.id);
+    if (m === 'task' && newCom && old && old.status !== 'قيد المراجعة' && doc.status === 'قيد المراجعة') await notify(store, mgrs(newCom), `مهمة بانتظار مراجعتك (${newCom.name}): ${doc.title}`, 'com', newCom.id);
+    if (m === 'task' && newCom && old && old.status !== 'مكتملة' && doc.status === 'مكتملة' && doc.owner && doc.owner !== me.id) await notify(store, [doc.owner], `اعتُمد إنجاز مهمتك «${doc.title}»${doc.q ? ' — تقييم الجودة ' + doc.q + '/5' : ''}`, 'com', newCom.id);
+    if (m === 'com' && old) { const added = comMembers(doc).filter(x => !comMembers(old).includes(x) && x !== me.id); if (added.length) await notify(store, added, 'تمت إضافتك إلى ' + doc.name, 'com', doc.id); }
+    if (m === 'com' && !old) { const added = comMembers(doc).filter(x => x !== me.id && x !== doc.chair); if (added.length) await notify(store, added, 'تمت إضافتك إلى ' + doc.name, 'com', doc.id); }
+    if (m === 'act' && !old) await notify(store, mgrs(newCom), `نشاط جديد في ${newCom.name}: ${doc.title}`, 'com', newCom.id);
+    if (m === 'crep' && doc.status === 'مرسل' && old?.status !== 'مرسل') await notify(store, heads, `تقرير ${doc.period || 'دوري'} من ${newCom.name} بانتظار اطلاعك`, 'com', newCom.id);
+    if (m === 'crep' && doc.status === 'تمت المراجعة' && old?.status !== 'تمت المراجعة') await notify(store, [doc.by, newCom.chair].filter(x => x && x !== me.id), `اطّلع رئيس القسم على تقرير ${newCom.name}${doc.headNote ? ': ' + doc.headNote : ''}`, 'com', newCom.id);
+    return { status: 200, body: { ok: true, doc, zoomErr } };
   }
   if (act === 'del') {
     const m = b.mod, c = COL[m]; if (!c) return { status: 400, body: { error: 'mod' } };
     const old = await store.readOne(c, b.id);
     // the applicant may withdraw their own request while nobody has decided on it yet
     const ownOpen = m === 'req' && old && old.by === me.id && ['عند رئيس القسم', 'معاد للاستكمال'].includes(old.status);
-    if (!can(me, m, 'd') && !ownOpen) return { status: 403, body: { error: 'forbidden' } };
+    let ok = can(me, m, 'd') || ownOpen;
+    const oc = old?.com ? (await store.readOne('s_com', old.com)) : null, r = comRole(me, oc);
+    if (oc && m === 'task') ok = ok || isMgr(r);
+    if (oc && m === 'meet') ok = ok || isMgr(r);
+    if (CMODS.includes(m)) ok = !!oc && (isMgr(r) || (m === 'act' && old.by === me.id) || (m === 'crep' && old.by === me.id && old.status !== 'تمت المراجعة'));
+    if (!ok) return { status: 403, body: { error: 'forbidden' } };
     if (!old) return { status: 200, body: { ok: true, gone: true } };
-    await store.writeDoc(c, b.id, null); await log(store, me.id, 'del', m, b.id, old?.title || old?.name);
+    await store.writeDoc(c, b.id, null); await log(store, me.id, 'del', m, b.id, old?.title || old?.name || old?.subject || '', { com: old.com || (m === 'com' ? old.id : '') });
+    for (const f of old.files || []) try { await store.writeDoc('_s_file', f.id, null); } catch (e) { console.error('file delete failed', e); }
+    return { status: 200, body: { ok: true } };
+  }
+  if (act === 'upload') { // evidence & attachments, stored with the data (max 3 MB each)
+    const cc = await store.readOne('s_com', clean(b.com, 60)); if (!comRole(me, cc)) return { status: 403, body: { error: 'forbidden' } };
+    const type = clean(b.type, 120), data = String(b.data || ''); if (!FILE_OK.test(type)) return { status: 415, body: { error: 'type' } };
+    const size = Math.floor(data.length * 3 / 4); if (!data || size > 3.2 * 1024 * 1024 || !/^[A-Za-z0-9+/=]+$/.test(data.slice(0, 2000))) return { status: 413, body: { error: 'too_large' } };
+    const id = 'f_' + rid(), f = { id, name: clean(b.name, 120).replace(/[\\/:*?"<>|]+/g, '_') || 'file', type, size };
+    await store.writeDoc('_s_file', id, { ...f, com: cc.id, by: me.id, at: Date.now(), data });
+    await log(store, me.id, 'upload', 'file', id, f.name, { com: cc.id });
+    return { status: 200, body: { ok: true, file: f } };
+  }
+  if (act === 'file') {
+    const f = await store.readOne('_s_file', clean(b.id, 60)); if (!f) return { status: 404, body: { error: 'gone' } };
+    if (!comRole(me, await store.readOne('s_com', f.com))) return { status: 403, body: { error: 'forbidden' } };
+    return { status: 200, body: { name: f.name, type: f.type, data: f.data } };
+  }
+  if (act === 'audit') { // audit trail: head of department sees everything, a chair / rapporteur sees their committees
+    const coms = await store.readCol('s_com'); const mine = coms.filter(c => isMgr(comRole(me, c))).map(c => c.id);
+    if (!me.admin && !mine.length) return { status: 403, body: { error: 'forbidden' } };
+    let L = (await store.readCol('s_log')).filter(l => l.act !== 'login' || me.admin);
+    if (!me.admin) L = L.filter(l => l.com && mine.includes(l.com));
+    return { status: 200, body: { log: L.sort((a, b) => b.at - a.at).slice(0, 1500) } };
+  }
+  if (act === 'evalw') {
+    if (!me.admin) return { status: 403, body: { error: 'forbidden' } };
+    const w = {}; for (const k of Object.keys(EVALW0)) w[k] = Math.max(0, Math.min(100, Math.round(+b.w?.[k] || 0)));
+    if (!Object.values(w).some(Boolean)) return { status: 400, body: { error: 'weights' } };
+    await store.writeDoc('s_meta', 'evalw', { id: 'evalw', w }); await log(store, me.id, 'edit', 'eval', 'evalw', 'أوزان مؤشرات تقييم الأداء', { det: Object.entries(w).map(([k, v]) => k + ' ' + v + '%').join(' · ') });
     return { status: 200, body: { ok: true } };
   }
   if (act === 'myPhone') {
@@ -262,6 +404,7 @@ export async function seedExtras(store, by) {
   const C = [['لجنة الجداول والاختبارات', 'تنظيم الجداول الدراسية ومواعيد الاختبارات ومتابعة رصد الدرجات.', '#3B82F6'], ['لجنة الجودة والتطوير', 'متابعة مؤشرات الأداء وخطط التحسين وتجهيز ملفات الجودة.', '#34C38F'], ['لجنة الإرشاد الأكاديمي', 'متابعة الطلاب المتعثرين وتوزيع المرشدين والساعات المكتبية.', '#F2B54E'], ['لجنة الأنشطة والشراكات', 'تنظيم الأنشطة الطلابية والفعاليات والشراكات مع المجتمع.', '#A78BFA']];
   const comIds = [];
   for (const [name, mission, color] of C) { const id = rid(); comIds.push(id); await store.writeDoc('s_com', id, { id, name, mission, color, chair: by, members: pick(3, comIds.length - 1), by, at: now, upd: now }); }
+  await seedComWork(store, by, comIds);
   const M = [['اجتماع مجلس القسم الدوري', 2, '10:00', 'قاعة الاجتماعات', '', 'مجدول', '1. متابعة خطة الفصل\n2. الطلبات المعلقة\n3. ما يستجد'], ['اجتماع لجنة الجداول', 5, '11:30', 'عن بُعد', comIds[0], 'مجدول', '1. مسودة جدول الاختبارات النهائية'], ['اجتماع لجنة الجودة', -4, '09:00', 'مكتب رئيس القسم', comIds[1], 'منعقد', '1. مراجعة مؤشرات الفصل']];
   for (const [title, dd, time, place, com, status, agenda] of M) await W('s_meet', { title, date: d(dd), time, place, com, status, agenda, attendees: pick(4), minutes: status === 'منعقد' ? 'تمت مراجعة المؤشرات، والاتفاق على رفع نسبة إنجاز المهام قبل نهاية الشهر.' : '' });
   const DC = [['تفعيل المتابعة الإلكترونية لأعمال القسم', '12/1448', -20, 200], ['مواعيد رفع درجات أعمال الفصل', '15/1448', -8, 30], ['تشكيل فريق متابعة مؤشرات الأداء', '18/1448', -2, 365]];
@@ -270,4 +413,27 @@ export async function seedExtras(store, by) {
   await W('s_let', { subject: 'إفادة بإنهاء المهام', to: 'من يهمه الأمر', body: 'يفيد القسم بأن صاحب الطلب قد أنهى المهام المكلف بها خلال الفصل الدراسي.\n\nوقد أعطيت له هذه الإفادة بناءً على طلبه.', status: 'معتمد', signedBy: by, signedAt: now - day, no: 'خ/2026/214' });
   const PO = [['مدة الرد على الطلبات', 'الطلبات', 'يُرد على كل طلب خلال ثلاثة أيام عمل من وصوله إلى كل مرحلة، وإذا تجاوزها يظهر تنبيه تلقائي للمسؤول.'], ['مسار اعتماد الطلبات', 'الطلبات', 'يمر الطلب برئيس القسم ثم العميد. يجوز إعادة الطلب لصاحبه للاستكمال مع ذكر السبب.'], ['إسناد المهام ومتابعتها', 'المهام', 'لكل مهمة مسؤول واحد وموعد محدد. يحدّث المسؤول نسبة الإنجاز أسبوعياً على الأقل.'], ['محاضر الاجتماعات', 'الاجتماعات', 'يُرفع المحضر خلال يومين من الاجتماع، وتُحوَّل كل توصية إلى مهمة بمسؤول وموعد.'], ['توقيع الخطابات', 'الخطابات', 'لا يصدر الخطاب إلا بعد اعتماده من صاحب الصلاحية، ويُحفظ برقم وتاريخ.']];
   for (const [title, cat, body] of PO) await W('s_pol', { title, cat, body });
+}
+
+// demo work for the committees: tasks on each board, activities with evidence, annual plan, regulations and a periodic report
+export async function seedComWork(store, by, comIds) {
+  const day = 864e5, now = Date.now(), d = n => new Date(now + n * day).toISOString().slice(0, 10);
+  const W = async (c, o) => { const id = rid(); await store.writeDoc(c, id, { id, by, at: now - 8 * day, upd: now, ...o }); return id; };
+  const TK = [
+    [['إعداد مسودة جدول الاختبارات النهائية', 'جارية', 60, -6, 5, 4], ['مراجعة تعارضات القاعات', 'قيد المراجعة', 90, -10, 2, 3], ['رصد درجات أعمال الفصل', 'مكتملة', 100, -20, -3, 3, 5], ['تحديث دليل الاختبارات', 'لم تبدأ', 0, 2, 20, 2]],
+    [['إعداد خطة تحسين مؤشرات الجودة', 'لم تبدأ', 0, 1, 25, 4], ['استكمال متطلبات الاعتماد البرامجي', 'جارية', 45, -15, -1, 5], ['مراجعة نتائج استبانات المقررات', 'قيد المراجعة', 85, -12, 4, 3], ['إعداد تقرير الأداء السنوي للجنة', 'مكتملة', 100, -30, -5, 4, 4]],
+    [['حصر الطلاب المتعثرين', 'مكتملة', 100, -18, -8, 3, 5], ['توزيع المرشدين الأكاديميين', 'جارية', 55, -7, 6, 3], ['تحديث الساعات المكتبية', 'لم تبدأ', 0, 3, 15, 1]],
+    [['تصميم خطة الأنشطة للفصل القادم', 'لم تبدأ', 0, 5, 30, 3], ['تنفيذ أسبوع الأنشطة الأكاديمية', 'مكتملة', 100, -25, -12, 4, 4], ['مراجعة نتائج الأنشطة المنفذة', 'قيد المراجعة', 80, -6, 1, 2]]
+  ];
+  for (let i = 0; i < comIds.length && i < TK.length; i++) {
+    const c = await store.readOne('s_com', comIds[i]); const people = comMembers(c);
+    let j = 0; for (const [title, status, progress, s0, due, w, q] of TK[i]) {
+      await W('s_task', { title, status, progress: String(progress), start: d(s0), due: d(due), w: String(w), q: q ? String(q) : '', com: c.id, owner: people[j++ % people.length] || by, priority: w >= 4 ? 'عالية' : 'متوسطة', ...(status === 'مكتملة' ? { doneAt: now + (due - (q === 4 ? -1 : 1)) * day } : {}) });
+    }
+    await W('s_act', { com: c.id, title: ['ورشة تنظيم الاختبارات', 'زيارة مراجع الجودة الداخلي', 'لقاء تعريفي للطلاب المستجدين', 'معرض الأنشطة الطلابية'][i], date: d(-9 + i), kind: ['ورشة عمل', 'زيارة', 'لقاء', 'فعالية'][i], status: 'منفذ', details: 'نُفذ النشاط بمشاركة أعضاء اللجنة وفق الخطة المعتمدة.', report: 'تحقق الهدف من النشاط، وبلغ عدد المستفيدين 45 مستفيداً. التوصية: تكرار النشاط كل فصل.', files: [] });
+    await W('s_act', { com: c.id, title: 'نشاط مخطط للشهر القادم', date: d(18 + i), kind: 'ورشة عمل', status: 'مخطط', details: '', report: '', files: [] });
+    await W('s_cdoc', { com: c.id, kind: 'plan', title: 'الخطة السنوية للجنة 1448هـ', year: '1448', note: 'الأهداف: رفع نسبة الإنجاز إلى 90%، وتوثيق جميع الأنشطة بالشواهد، ورفع تقرير شهري لرئيس القسم.', files: [] });
+    await W('s_cdoc', { com: c.id, kind: 'reg', title: 'الدليل التنظيمي لأعمال اللجنة', year: '1448', note: 'مهام اللجنة، وآلية انعقاد الاجتماعات، ونصاب الحضور، ورفع التوصيات.', files: [] });
+    if (i < 2) await W('s_crep', { com: c.id, period: 'شهري', from: d(-30), to: d(0), status: i ? 'تمت المراجعة' : 'مرسل', sentAt: now - 2 * day, done: 'إنجاز مهمتين من أربع، وتنفيذ نشاط واحد موثق بالشواهد.', issues: 'تأخر مهمة بسبب انتظار بيانات من عمادة القبول.', next: 'استكمال المهام الجارية ورفع التقرير القادم في موعده.', headNote: i ? 'شكراً للجنة، يُرجى التركيز على المهام المتأخرة.' : '', files: [] });
+  }
 }
