@@ -27,7 +27,9 @@ export const comRole = (u, c) => !u || !c ? '' : u.admin ? 'head' : c.chair === 
 export const isMgr = r => r === 'head' || r === 'chair' || r === 'sec';
 export const comMembers = c => c ? [...new Set([c.chair, ...cIds(c.secs), ...cIds(c.members)].filter(Boolean))] : [];
 const FILE_OK = /^(application\/pdf|image\/(png|jpe?g|gif|webp)|application\/msword|application\/vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet|presentationml\.presentation)|application\/vnd\.ms-(excel|powerpoint)|text\/plain|text\/csv)$/;
-const sanFiles = v => (Array.isArray(v) ? v : []).filter(f => f && /^f_[a-z0-9]+$/.test(f.id)).slice(0, 30).map(f => ({ id: f.id, name: clean(f.name, 120), type: clean(f.type, 120), size: +f.size || 0 }));
+const sanFiles = v => (Array.isArray(v) ? v : []).filter(f => f && /^f_[a-z0-9]+$/.test(f.id)).slice(0, 300).map(f => ({ id: f.id, name: clean(f.name, 120), type: clean(f.type, 120), size: +f.size || 0 }));
+export const httpsUrl = v => { const u = String(v ?? '').trim().slice(0, 800); return /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : ''; };
+const sanLinks = v => (Array.isArray(v) ? v : []).slice(0, 200).map(l => ({ name: clean(l?.name, 160), url: httpsUrl(l?.url) })).filter(l => l.url);
 export const FLOW = ['تقديم الطلب', 'عند رئيس القسم', 'عند العميد', 'معتمد'];
 export const PENDING = ['عند رئيس القسم', 'عند العميد'];
 const ADMIN_ID = 'khaled';
@@ -44,7 +46,7 @@ const FIELDS = {
   meet: ['title', 'date', 'time', 'place', 'com', 'attendees', 'agenda', 'minutes', 'status', 'zoom', 'zoomJoin'],
   com: ['name', 'chair', 'members', 'secs', 'mission', 'color'],
   act: ['com', 'title', 'date', 'kind', 'details', 'report', 'status', 'files'],
-  cdoc: ['com', 'kind', 'title', 'year', 'note', 'files'],
+  cdoc: ['com', 'kind', 'title', 'year', 'note', 'files', 'drive', 'links'],
   crep: ['com', 'period', 'from', 'to', 'done', 'issues', 'next', 'files', 'status', 'headNote'],
   dec: ['title', 'no', 'date', 'until', 'body', 'audience'],
   let: ['subject', 'to', 'body', 'ref', 'status'],
@@ -192,6 +194,8 @@ export async function handle(store, hp, sessId, act, b) {
     const doc = { ...(old || {}), id: old?.id || rid() };
     for (const f of FIELDS[m]) if (f in d) {
       if (f === 'files') { doc.files = sanFiles(d.files); continue; }
+      if (f === 'links') { doc.links = sanLinks(d.links); continue; }
+      if (f === 'drive') { doc.drive = httpsUrl(d.drive); continue; }
       doc[f] = clean(d[f], ['body', 'details', 'agenda', 'minutes', 'mission', 'report', 'done', 'issues', 'next', 'note', 'headNote'].includes(f) ? 4000 : 300);
     }
     if (m === 'task') {

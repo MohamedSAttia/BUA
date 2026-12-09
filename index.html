@@ -291,6 +291,35 @@ td{padding:14px 12px;border-bottom:1px solid var(--line)}tr.click{cursor:pointer
 @media print{.ctabs,.chips,.tools .btn{display:none!important}}
 .av.ph{padding:0;overflow:hidden;background:var(--sf2)}.av.ph img{width:100%;height:100%;object-fit:cover;display:block}
 .phprev{width:140px;height:140px;border-radius:50%;overflow:hidden;border:3px solid var(--line);display:grid;place-items:center;background:var(--sf2);flex:none}.phprev img{width:100%;height:100%;object-fit:cover}
+
+.foot{height:auto;min-height:44px;padding:6px 22px}.cr{display:flex;flex-direction:column;line-height:1.45}.cr small{color:var(--mu);font-size:.95em}
+.more-cr{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);text-align:center;font-size:.8em;color:var(--tx2)}.more-cr .cr{align-items:center}
+.fx-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.fx-crumb{display:flex;align-items:center;gap:8px;font-size:1.08em;flex:1;min-width:200px}.fx-crumb a{display:inline-flex;gap:8px;align-items:center;cursor:pointer;color:var(--tx2);font-weight:700;padding:6px 10px;border-radius:10px}.fx-crumb a:hover{background:var(--sf2)}.fx-crumb a .ico{color:var(--warn)}
+.fx-q{position:relative;display:flex;align-items:center}.fx-q>.ico{position:absolute;inset-inline-start:12px;color:var(--mu);pointer-events:none}.fx-q .in{padding-inline-start:40px;width:260px}
+.fx-vw{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.fx-vw button{border:0;background:var(--sf);min-height:44px;width:46px;cursor:pointer;color:var(--tx2);display:grid;place-items:center}.fx-vw button.on{background:var(--priL);color:var(--pri)}
+.fx-h{font-weight:700;color:var(--tx2);margin:18px 0 10px;font-size:.95em}
+.fx-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.fx-it{position:relative;background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:10px;color:var(--tx);text-decoration:none;transition:.15s;min-width:0}
+.fx-it:hover{border-color:var(--pri);transform:translateY(-2px);box-shadow:var(--sh)}
+.fx-th{height:86px;border-radius:12px;background:var(--sf2);display:grid;place-items:center;flex:none}
+.fx-fold .fx-th{color:var(--warn)}.fx-fold .fx-th .ico{width:54px;height:54px;fill:var(--warnL)}
+.fx-tx{min-width:0}.fx-nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fx-mt{font-size:.8em;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fb{display:inline-grid;place-items:center;width:48px;height:58px;border-radius:7px;background:var(--fc);color:#fff;font-weight:800;font-size:.78em;letter-spacing:.5px;clip-path:polygon(0 0,70% 0,100% 22%,100% 100%,0 100%);box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.fx-lk{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:var(--priL);color:var(--pri)}
+.fx-gtag{position:absolute;top:10px;inset-inline-start:10px;color:var(--pri);background:var(--sf);border-radius:8px;padding:3px 5px;display:grid}
+.fx-x{position:absolute;top:8px;inset-inline-end:8px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--bad);cursor:pointer;display:grid;place-items:center;opacity:0;transition:.15s}
+.fx-it:hover .fx-x,.fx-x:focus{opacity:1}@media(hover:none){.fx-x{opacity:1}}
+.fx-l{display:flex;flex-direction:column;background:var(--sf);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.fx-l .fx-it{flex-direction:row;align-items:center;gap:14px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 14px}.fx-l .fx-it:last-child{border-bottom:0}
+.fx-l .fx-it:hover{transform:none;box-shadow:none;background:var(--sf2)}.fx-l .fx-th{height:46px;width:46px;background:none}.fx-l .fb{width:36px;height:44px;font-size:.62em}.fx-l .fx-fold .fx-th .ico{width:34px;height:34px}.fx-l .fx-lk{width:40px;height:40px}
+.fx-l .fx-tx{flex:1}.fx-l .fx-x{position:static;opacity:1}.fx-l .fx-gtag{position:static}
+.fx-gd{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;padding:16px 18px}.fx-gd0{border-style:dashed;box-shadow:none}.fx-gd a.btn{text-decoration:none}
+.fx-gdi{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;background:var(--priL);color:var(--pri);flex:none}
+.fx-if{width:100%;height:460px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.fx-drop{border:2px dashed transparent;border-radius:18px;padding:6px;margin:-8px;transition:.15s;min-height:140px}.fx-drop.drag{border-color:var(--pri);background:var(--priL)}
+.fx-hint{text-align:center;margin-top:12px}
+@media(max-width:820px){.fx-q{flex:1 1 100%;order:3}.fx-q .in{width:100%}.fx-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fx-th{height:72px}.fx-if{height:380px}}
 </style>
 </head>
 <body>
@@ -324,7 +353,9 @@ const comRole = (u, c) => !u || !c ? '' : u.admin ? 'head' : c.chair === u.id ? 
 const isMgr = r => r === 'head' || r === 'chair' || r === 'sec';
 const comMembers = c => c ? [...new Set([c.chair, ...cIds(c.secs), ...cIds(c.members)].filter(Boolean))] : [];
 const FILE_OK = /^(application\/pdf|image\/(png|jpe?g|gif|webp)|application\/msword|application\/vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet|presentationml\.presentation)|application\/vnd\.ms-(excel|powerpoint)|text\/plain|text\/csv)$/;
-const sanFiles = v => (Array.isArray(v) ? v : []).filter(f => f && /^f_[a-z0-9]+$/.test(f.id)).slice(0, 30).map(f => ({ id: f.id, name: clean(f.name, 120), type: clean(f.type, 120), size: +f.size || 0 }));
+const sanFiles = v => (Array.isArray(v) ? v : []).filter(f => f && /^f_[a-z0-9]+$/.test(f.id)).slice(0, 300).map(f => ({ id: f.id, name: clean(f.name, 120), type: clean(f.type, 120), size: +f.size || 0 }));
+const httpsUrl = v => { const u = String(v ?? '').trim().slice(0, 800); return /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : ''; };
+const sanLinks = v => (Array.isArray(v) ? v : []).slice(0, 200).map(l => ({ name: clean(l?.name, 160), url: httpsUrl(l?.url) })).filter(l => l.url);
 const FLOW = ['تقديم الطلب', 'عند رئيس القسم', 'عند العميد', 'معتمد'];
 const PENDING = ['عند رئيس القسم', 'عند العميد'];
 const ADMIN_ID = 'khaled';
@@ -341,7 +372,7 @@ const FIELDS = {
   meet: ['title', 'date', 'time', 'place', 'com', 'attendees', 'agenda', 'minutes', 'status', 'zoom', 'zoomJoin'],
   com: ['name', 'chair', 'members', 'secs', 'mission', 'color'],
   act: ['com', 'title', 'date', 'kind', 'details', 'report', 'status', 'files'],
-  cdoc: ['com', 'kind', 'title', 'year', 'note', 'files'],
+  cdoc: ['com', 'kind', 'title', 'year', 'note', 'files', 'drive', 'links'],
   crep: ['com', 'period', 'from', 'to', 'done', 'issues', 'next', 'files', 'status', 'headNote'],
   dec: ['title', 'no', 'date', 'until', 'body', 'audience'],
   let: ['subject', 'to', 'body', 'ref', 'status'],
@@ -489,6 +520,8 @@ async function handle(store, hp, sessId, act, b) {
     const doc = { ...(old || {}), id: old?.id || rid() };
     for (const f of FIELDS[m]) if (f in d) {
       if (f === 'files') { doc.files = sanFiles(d.files); continue; }
+      if (f === 'links') { doc.links = sanLinks(d.links); continue; }
+      if (f === 'drive') { doc.drive = httpsUrl(d.drive); continue; }
       doc[f] = clean(d[f], ['body', 'details', 'agenda', 'minutes', 'mission', 'report', 'done', 'issues', 'next', 'note', 'headNote'].includes(f) ? 4000 : 300);
     }
     if (m === 'task') {
@@ -792,7 +825,7 @@ const kPct=k=>{const t=+k.target,a=+k.actual;if(!t)return 0;return Math.max(0,Ma
 function toast(t,bad){const e=document.createElement('div');e.className='toast';if(bad){e.style.background='var(--bad)';e.style.color='#fff'}e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
 const errMsg=e=>({phone:'رقم الواتساب غير صحيح — اكتبه مثل 05xxxxxxxx أو 9665xxxxxxxx',wa_off:'الإرسال الآلي عبر واتساب غير مفعّل على الخادم بعد',wa_fail:'تعذّر الإرسال عبر واتساب: '+(e.j?.detail||''),forbidden:'ليست لديك صلاحية لهذا الإجراء — اطلب من مدير النظام تفعيلها من «المستخدمون والإعدادات»',weak:'كلمة المرور يجب ألا تقل عن 10 أحرف',old:'كلمة المرور الحالية غير صحيحة',bad:'اسم المستخدم أو كلمة المرور غير صحيحة',too_many:'محاولات كثيرة، حاول بعد قليل',no_storage:'قاعدة البيانات غير مفعّلة على الخادم',server:'تعذّر الحفظ على الخادم الآن — لم يُسجَّل شيء، أعد المحاولة بعد لحظات',pass:'اكتب كلمة مرور للمستخدم الجديد',id:'اسم الدخول غير صالح'}[e.message]||('حدث خطأ، حاول مرة أخرى'+(e.j&&e.j.detail?' ('+String(e.j.detail).slice(0,80)+')':'')));
 async function load(){try{D=await API('boot');render()}catch(e){D=null;renderLogin(e.code===401?'':errMsg(e))}}
-const credit='إعداد وفكرة وتصميم: د. خالد البلوي — جميع الحقوق محفوظة © 2026';
+const credit=`<span class="cr"><b>إعداد وفكرة وتصميم: د. خالد البلوي — جميع الحقوق محفوظة © 2026</b><small>إشراف ومتابعة: أ.د. ساري الزهراني</small></span>`;
 
 function renderLogin(msg=''){
  $('#root').innerHTML=`<div class="lgn"><header class="hdr"><div class="ttl"><b>نظام متابعة أعمال القسم</b><small>بوابة القيادة</small></div><div class="sp"></div>${themeBtns()}</header>
@@ -803,7 +836,7 @@ function renderLogin(msg=''){
  <div class="f"><label>كلمة المرور</label><input class="in" type="password" id="lp" autocomplete="current-password" dir="ltr" required></div>
  <div class="err" id="le">${esc(msg)}</div><button class="btn pri lg" type="submit">دخول</button>
  ${SRV?'':`<div class="demo">نسخة عرض: <b dir="ltr">khaled</b> / <b dir="ltr">Demo#Albaha2026</b></div>`}</form></div></div>
- <div class="foot"><b>${credit}</b><span></span></div></div>`;
+ <div class="foot">${credit}<span></span></div></div>`;
  $('#lf').onsubmit=async ev=>{ev.preventDefault();$('#le').textContent='';const b=ev.submitter;b.disabled=true;try{const r=await API('login',{user:$('#lu').value,pass:$('#lp').value});await load();if(r.mustChange)pwModal(true)}catch(e){$('#le').textContent=errMsg(e)}b.disabled=false};}
 const themeBtns=()=>`<button class="hb" data-act="big" title="تكبير الخط">${ic('font')}<span class="lbl">${document.documentElement.classList.contains('big')?'خط عادي':'تكبير الخط'}</span></button><button class="hb" data-act="theme" title="الوضع الفاتح / الداكن">${ic(document.documentElement.dataset.theme==='light'?'moon':'sun')}</button>`;
 
@@ -826,7 +859,7 @@ function render(){const items=nav();if(!items.some(n=>n[0]===PAGE))PAGE='home';c
  <div class="wrap"><nav class="side">${items.map(([k,n,i,g],j)=>`${g&&g!==(items[j-1]||[])[3]?`<div class="grp">${g}</div>`:''}<a class="${PAGE===k?'on':''}" data-go="${k}">${ic(i)}${n}${cnt[k]?`<span class="cnt">${cnt[k]}</span>`:''}</a>`).join('')}
  <div class="sep"></div><a data-act="myPhoto">${ic('users')}صورتي${me().photo?' ✓':''}</a><a data-act="myWa">${ic('wa')}واتساب${me().phone?' ✓':''}</a><a data-act="pw">${ic('lock')}كلمة المرور</a><a data-act="logout">${ic('out')}خروج</a></nav>
  <main class="main ${LASTP!==PAGE+REPV+REPP+REPU?'anim':''}" id="page">${(V[PAGE]||V.home)()}</main></div>
- <div class="foot"><b>${credit}</b><span>${new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span></div>
+ <div class="foot">${credit}<span>${new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span></div>
  <nav class="tabbar">${items.filter(x=>['home','req','task',items.some(y=>y[0]==='rep')?'rep':'meet'].includes(x[0])).slice(0,4).map(([k,n,i])=>`<a class="${PAGE===k?'on':''}" data-go="${k}">${ic(i)}${n.split(' ')[0]}${cnt[k]?`<span class="cnt">${cnt[k]}</span>`:''}</a>`).join('')}<a data-act="more" class="${['home','req','task','rep'].includes(PAGE)?'':'on'}">${ic('more')}المزيد${['let','meet'].some(k=>cnt[k])?'<span class="cnt">•</span>':''}</a></nav>${POP?bellPop():''}`;const pgEl=$('#page');if(pgEl.classList.contains('anim'))countUp(pgEl);LASTP=PAGE+REPV+REPP+REPU}
 function bellPop(){const al=alerts();return`<div class="pop" id="pop"><div class="hd"><b>التنبيهات</b>${D.notif.some(n=>!n.read)?`<button class="btn sm ghost" data-act="readAll">تعليم الكل كمقروء</button>`:''}</div><div class="bd">
  ${al.map(n=>`<div class="nt unread" data-go="${n.mod}" ${n.ht?'data-htgo="'+n.ht+'"':''}><span style="color:var(--warn)">${ic('alert')}</span><div><b>${esc(n.text)}</b><small>تنبيه تلقائي</small></div></div>`).join('')}
@@ -938,13 +971,13 @@ function inboxView(){const R=(D.crep||[]).filter(r=>r.status!=='مسودة').sor
 
 /* ---- committee workspace ---- */
 function cwPage(){const c=comById(CW),r=comRole(me(),c),mg=isMgr(r),T=comTasks(c.id);
- const tabs=r?[['board','لوحة اللجنة','grid'],['act','الأنشطة والشواهد','clip'],['crep','التقارير الدورية','rep'],['meet','اجتماعات Zoom','video'],['mem','الأعضاء والصلاحيات','users'],['plan','الخطة السنوية','cal'],['reg','اللوائح التنظيمية','scale'],['eval','تقييم الأداء','chart']]:[['board','لوحة اللجنة','grid']];
+ const tabs=r?[['board','لوحة اللجنة','grid'],['act','الأنشطة والشواهد','clip'],['crep','التقارير الدورية','rep'],['meet','اجتماعات Zoom','video'],['mem','الأعضاء والصلاحيات','users'],['plan','الخطة السنوية','cal'],['reg','الملفات','folder'],['eval','تقييم الأداء','chart']]:[['board','لوحة اللجنة','grid']];
  if(r==='member')tabs.splice(2,1);if(mg)tabs.push(['audit','سجل العمليات','log']);if(!tabs.some(x=>x[0]===CT))CT='board';
  return`<div class="cw-h" style="--cc:${comCol(c)}"><button class="btn sm ghost" data-cw="">${ic('back')}كل اللجان</button><div class="row" style="flex:1;min-width:240px"><span class="cw-i">${ic('com',26)}</span><div><h1 class="pg" style="margin:0">${esc(c.name)}</h1><div class="row small muted" style="gap:8px;margin-top:4px">${r?`<span class="pill ${RLC[r]}">صفتك: ${RL[r]}</span>`:'<span class="pill p-gray">عرض مركزي</span>'}<span>الرئيس: <b>${esc(pname(c.chair))}</b></span>${avs(comMembers(c),6)}</div></div></div>
  ${(CAN('com','e'))?`<button class="btn sm" data-doc2="com:${c.id}">${ic('gear')}بيانات اللجنة</button>`:''}</div>
  ${c.mission?`<details class="mission"><summary>مهام اللجنة</summary><div style="white-space:pre-wrap">${esc(c.mission)}</div></details>`:''}
  <div class="ctabs">${tabs.map(([k,n,i])=>`<button class="${CT===k?'on':''}" data-ct="${k}">${ic(i)}${n}</button>`).join('')}</div>
- ${CT==='board'?cwBoard(c,r,mg,T):CT==='act'?cwAct(c,r,mg):CT==='crep'?cwRep(c,r,mg):CT==='meet'?cwMeet(c,r,mg):CT==='mem'?cwMem(c,r,mg):CT==='plan'||CT==='reg'?cwDocs(c,r,mg,CT):CT==='eval'?evalView(c):auditView(c.id)}`}
+ ${CT==='board'?cwBoard(c,r,mg,T):CT==='act'?cwAct(c,r,mg):CT==='crep'?cwRep(c,r,mg):CT==='meet'?cwMeet(c,r,mg):CT==='mem'?cwMem(c,r,mg):CT==='plan'?cwDocs(c,r,mg,CT):CT==='reg'?cwFiles(c,r,mg):CT==='eval'?evalView(c):auditView(c.id)}`}
 
 function cwBoard(c,r,mg,T){const P=comMembers(c);
  return`<div class="tools">${mg?`<button class="btn pri" data-cnew="task">${ic('plus')}مهمة جديدة</button>`:''}<span class="small muted">${r==='member'?'حدّث حالة مهامك ونسبة إنجازها، وأرسلها للمراجعة عند الانتهاء.':mg?'أسند المهام لأعضاء اللجنة، وراجع المهام المرسلة للاعتماد وقيّم جودتها.':''}</span><div style="flex:1"></div><span class="small muted">${wDots(5)} الوزن النسبي · <span class="qs">★</span> جودة المخرجات</span></div>
@@ -983,6 +1016,65 @@ function cwDocs(c,r,mg,kind){const L=(D.cdoc||[]).filter(x=>x.com===c.id&&x.kind
  ${x.note?`<p class="small" style="white-space:pre-wrap">${esc(x.note)}</p>`:''}<div class="fl-list">${fileChips(x.files)||'<span class="small muted">لا توجد ملفات مرفوعة</span>'}</div>
  <div class="row small muted" style="margin-top:12px;justify-content:space-between"><span>آخر تحديث ${ago(x.upd||x.at)} · ${esc(pname(x.updBy||x.by))}</span>${mg?`<button class="btn sm" data-cedit="cdoc:${x.id}">تحديث</button>`:''}</div></div>`).join('')||`<div class="card empty">لم تُرفع ${n} بعد</div>`}</div>`}
 
+/* ---- committee files (Drive-like) ---- */
+let FD='',FQ='',GDV=false,FVW=(()=>{try{return localStorage.getItem('fvw')||'grid'}catch{return'grid'}})();
+Object.assign(P,{folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3',cloud:'M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z',link:'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'});
+const gdId=u=>{const m=String(u||'').match(/\/folders\/([\w-]{10,})|[?&]id=([\w-]{10,})/);return m?(m[1]||m[2]):''};
+const isUrl=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||'').trim());
+const MIME={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',txt:'text/plain',csv:'text/csv'};
+const extOf=n=>((String(n||'').toLowerCase().match(/\.([a-z0-9]+)$/)||[])[1]||'');
+const FT=f=>{const e=extOf(f.name),t=f.type||'';if(t==='application/pdf'||e==='pdf')return['PDF','#E5484D'];if(/word|msword/.test(t)||/^docx?$/.test(e))return['DOC','#2F6FEB'];if(/sheet|excel|csv/.test(t)||/^(xlsx?|csv)$/.test(e))return['XLS','#1F9D55'];if(/presentation|powerpoint/.test(t)||/^pptx?$/.test(e))return['PPT','#E8780C'];if(/^image\//.test(t))return['IMG','#8B5CF6'];return['TXT','#64748B']};
+const fbadge=f=>{const[l,c]=FT(f);return`<span class="fb" style="--fc:${c}">${l}</span>`};
+const rd64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(f)});
+function cwFiles(c,r,mg){const F=(D.cdoc||[]).filter(x=>x.com===c.id&&x.kind==='reg').sort((a,b)=>(a.title||'').localeCompare(b.title||'','ar'));
+ const gd=(D.cdoc||[]).find(x=>x.com===c.id&&x.kind==='gdrive'&&x.drive);if(FD&&!F.some(x=>x.id===FD))FD='';const fo=F.find(x=>x.id===FD),q=FQ.toLowerCase(),L=FVW==='list';
+ const hit=s=>!q||String(s||'').toLowerCase().includes(q);
+ const tFold=x=>{const n=(x.files||[]).length+(x.links||[]).length;return`<div class="fx-it fx-fold" data-fd="${x.id}" title="${esc(x.note||x.title)}"><div class="fx-th">${ic('folder')}</div><div class="fx-tx"><div class="fx-nm">${esc(x.title)}</div><div class="fx-mt">${n?n+' عنصر':'فارغ'} · ${ago(x.upd||x.at)}</div></div>${x.drive?`<span class="fx-gtag" title="مرتبط بـ Google Drive">${ic('cloud',15)}</span>`:''}</div>`};
+ const tFile=(f,x,sub)=>`<div class="fx-it" data-fopen="${esc(f.id)}" data-fname="${esc(f.name)}" data-ftype="${esc(f.type)}" title="${esc(f.name)}"><div class="fx-th">${fbadge(f)}</div><div class="fx-tx"><div class="fx-nm">${esc(f.name)}</div><div class="fx-mt">${fsz(f.size)}${sub?' · '+esc(x.title):''}</div></div>${mg?`<button class="fx-x" data-fxdel="${x.id}:f:${esc(f.id)}" title="حذف">${ic('trash',16)}</button>`:''}</div>`;
+ const tLink=(l,i,x,sub)=>`<a class="fx-it" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.url)}"><div class="fx-th"><span class="fx-lk">${ic(/google\.com/.test(l.url)?'cloud':'link',30)}</span></div><div class="fx-tx"><div class="fx-nm">${esc(l.name||l.url)}</div><div class="fx-mt">${/google\.com/.test(l.url)?'Google Drive':'رابط خارجي'}${sub?' · '+esc(x.title):''}</div></div>${mg?`<button class="fx-x" data-fxdel="${x.id}:l:${i}" title="حذف">${ic('trash',16)}</button>`:''}</a>`;
+ const box=h=>`<div class="${L?'fx-l':'fx-g'}">${h}</div>`;
+ const drv=(url,ttl,set)=>url?`<div class="card fx-gd"><div class="row" style="gap:12px;flex-wrap:wrap"><span class="fx-gdi">${ic('cloud',26)}</span><div style="flex:1;min-width:180px"><b>${ttl}</b><div class="small muted">تصفّح الملفات وحمّلها مباشرة من Google Drive</div></div><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">${ic('ext')}فتح في Google Drive</a>${gdId(url)?`<button class="btn" data-gdv>${GDV?'إخفاء':'عرض الملفات هنا'}</button>`:''}${set?`<button class="btn ghost sm" data-gdset title="تغيير الرابط">${ic('gear')}</button>`:''}</div>
+  ${GDV&&gdId(url)?`<iframe class="fx-if" src="https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(gdId(url))}#${L?'list':'grid'}" loading="lazy" title="Google Drive"></iframe><div class="small muted">إذا لم تظهر الملفات: اجعل مشاركة المجلد على Google Drive «أي شخص لديه الرابط».</div>`:''}</div>`
+  :set?`<div class="card fx-gd fx-gd0"><div class="row" style="gap:12px;flex-wrap:wrap"><span class="fx-gdi">${ic('cloud',26)}</span><div style="flex:1;min-width:180px"><b>ربط اللجنة بمجلد Google Drive</b><div class="small muted">ضع رابط مجلد اللجنة ليتمكن الأعضاء من الدخول إليه وتحميل الملفات.</div></div><button class="btn" data-gdset>${ic('link')}ربط مجلد Google Drive</button></div></div>`:'';
+ const bar=`<div class="fx-bar"><div class="fx-crumb"><a data-fd="">${ic('folder')}ملفات اللجنة</a>${fo?`<span class="muted">‹</span><b>${esc(fo.title)}</b>`:''}</div>
+  <label class="fx-q">${ic('search')}<input class="in" id="fq" placeholder="ابحث في الملفات…" value="${esc(FQ)}" autocomplete="off"></label>
+  <div class="fx-vw"><button class="${L?'':'on'}" data-fvw="grid" title="عرض شبكي">${ic('grid')}</button><button class="${L?'on':''}" data-fvw="list" title="عرض قائمة">${ic('list')}</button></div></div>`;
+ if(!fo){const FF=F.filter(x=>hit(x.title)||hit(x.note));const hits=q?F.flatMap(x=>[...(x.files||[]).filter(f=>hit(f.name)).map(f=>tFile(f,x,1)),...(x.links||[]).map((l,i)=>hit(l.name)||hit(l.url)?tLink(l,i,x,1):'').filter(Boolean)]):[];
+  return`${bar}<div class="tools">${mg?`<button class="btn pri" data-cnew="reg">${ic('plus')}مجلد جديد</button>`:''}<span class="small muted">ملفات اللجنة ولوائحها وأدلتها منظّمة في مجلدات — متاحة لأعضائها للعرض والتحميل.</span></div>
+  ${drv(gd?.drive,'مجلد اللجنة على Google Drive',mg)}
+  <div class="fx-h">المجلدات</div>${FF.length?box(FF.map(tFold).join('')):`<div class="card empty">${q?'لا توجد مجلدات مطابقة':'لا توجد مجلدات بعد'+(mg?' — ابدأ بـ «مجلد جديد»':'')}</div>`}
+  ${q?`<div class="fx-h">الملفات المطابقة</div>${hits.length?box(hits.join('')):'<div class="card empty">لا توجد ملفات مطابقة</div>'}`:''}`}
+ const files=(fo.files||[]).filter(f=>hit(f.name)),links=(fo.links||[]).map((l,i)=>hit(l.name)||hit(l.url)?tLink(l,i,fo):'').filter(Boolean);
+ return`${bar}<div class="tools"><button class="btn sm ghost" data-fd="">${ic('back')}كل المجلدات</button>${mg?`<label class="btn pri">${ic('up')}رفع ملفات<input type="file" hidden multiple data-fup="${fo.id}" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"></label><button class="btn" data-flink="${fo.id}">${ic('link')}رابط من Google Drive</button><button class="btn ghost" data-cedit="cdoc:${fo.id}">${ic('edit')}تعديل المجلد</button>`:''}</div>
+ ${fo.note?`<p class="small muted" style="margin-top:-6px;white-space:pre-wrap">${esc(fo.note)}</p>`:''}${drv(fo.drive,'هذا المجلد على Google Drive',0)}
+ <div class="${mg?'fx-drop':''}" ${mg?`data-fdrop="${fo.id}"`:''}>${files.length||links.length?box(files.map(f=>tFile(f,fo)).join('')+links.join('')):`<div class="card empty">${ic('folder',40)}<div style="margin-top:8px">${q?'لا توجد ملفات مطابقة':'المجلد فارغ'}</div>${mg&&!q?'<div class="small">اسحب الملفات وأفلتها هنا، أو استخدم «رفع ملفات»</div>':''}</div>`}
+ ${mg&&(files.length||links.length)?'<div class="small muted fx-hint">'+ic('up',15)+' اسحب الملفات وأفلتها هنا لرفعها — PDF أو صورة أو Word/Excel/PowerPoint حتى 3 م.ب للملف</div>':''}</div>`}
+async function fxUpload(fid,list){const fo=(D.cdoc||[]).find(x=>x.id===fid);if(!fo||!list.length)return;const add=[];
+ for(const f of list){if(f.size>3*1048576){toast(`«${f.name}» أكبر من 3 م.ب`,1);continue}const type=MIME[extOf(f.name)]||f.type||'';if(!type){toast(`«${f.name}»: نوع الملف غير مدعوم`,1);continue}
+  try{toast('جارٍ رفع '+f.name+'…');const r=await API('upload',{com:fo.com,name:f.name,type,data:await rd64(f)});add.push(r.file)}catch(er){toast(er.message==='type'?`«${f.name}»: نوع الملف غير مدعوم`:er.message==='too_large'?'الملف كبير جداً':errMsg(er),1)}}
+ if(add.length)return act(()=>API('save',{mod:'cdoc',doc:{id:fo.id,files:[...(fo.files||[]),...add]}}),add.length>1?`تم رفع ${add.length} ملفات ✓`:'تم رفع الملف ✓')}
+async function fxOpen(id,name,type){const view=/^(application\/pdf|image\/)/.test(type||'');const w=view?window.open('','_blank'):null;
+ try{toast('جارٍ فتح الملف…');const r=await API('file',{id});const bin=atob(r.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([u8],{type:r.type}));
+  if(w){w.location.href=url}else{const a=document.createElement('a');a.href=url;a.download=r.name||name||'file';document.body.appendChild(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(url),12e4)}catch(e){w&&w.close();toast(errMsg(e),1)}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fd],[data-fvw],[data-fopen],[data-fxdel],[data-flink],[data-flsave],[data-gdset],[data-gdsave],[data-gdv]');if(!t||!D)return;const ds=t.dataset;
+ if('fd' in ds){FD=ds.fd;FQ='';GDV=false;render();return}
+ if(ds.fvw){FVW=ds.fvw;try{localStorage.setItem('fvw',FVW)}catch{}render();return}
+ if(ds.fxdel){e.preventDefault();e.stopPropagation();const[fid,k,x]=ds.fxdel.split(':');const fo=D.cdoc.find(y=>y.id===fid);if(!fo||!confirm('حذف هذا العنصر من المجلد؟'))return;
+  const doc=k==='f'?{id:fid,files:(fo.files||[]).filter(f=>f.id!==x)}:{id:fid,links:(fo.links||[]).filter((l,i)=>i!==+x)};return act(()=>API('save',{mod:'cdoc',doc}),'تم الحذف')}
+ if(ds.fopen){e.preventDefault();return fxOpen(ds.fopen,ds.fname,ds.ftype)}
+ if(ds.flink)return modal('إضافة رابط من Google Drive',`<div class="fg"><div class="f full"><label>اسم الملف أو الرابط</label><input class="in" id="lkN" placeholder="مثال: لائحة الدراسة والاختبارات"></div><div class="f full"><label>الرابط</label><input class="in" id="lkU" dir="ltr" placeholder="https://drive.google.com/file/d/..."><span class="small muted">انسخ الرابط من Google Drive (مشاركة ← نسخ الرابط) واجعل المشاركة «أي شخص لديه الرابط».</span></div></div>`,`<button class="btn pri lg" data-flsave="${ds.flink}">${ic('link')}إضافة</button><button class="btn" data-act="close">إلغاء</button>`);
+ if(ds.flsave){const fo=D.cdoc.find(y=>y.id===ds.flsave),url=$('#lkU').value.trim(),name=$('#lkN').value.trim();if(!isUrl(url))return toast('أدخل رابطاً صحيحاً يبدأ بـ https://',1);
+  return act(()=>API('save',{mod:'cdoc',doc:{id:fo.id,links:[...(fo.links||[]),{name:name||url,url}]}}),'تمت إضافة الرابط ✓')}
+ if('gdset' in ds){const gd=(D.cdoc||[]).find(x=>x.com===CW&&x.kind==='gdrive');return modal('ربط مجلد Google Drive',`<div class="fg"><div class="f full"><label>رابط مجلد اللجنة على Google Drive</label><input class="in" id="gdU" dir="ltr" placeholder="https://drive.google.com/drive/folders/..." value="${esc(gd?.drive||'')}"><span class="small muted">من Google Drive: افتح المجلد ← مشاركة ← «أي شخص لديه الرابط» ← نسخ الرابط. اترك الحقل فارغاً لإلغاء الربط.</span></div></div>`,`<button class="btn pri lg" data-gdsave>${ic('cloud')}حفظ</button><button class="btn" data-act="close">إلغاء</button>`)}
+ if('gdsave' in ds){const url=$('#gdU').value.trim(),gd=(D.cdoc||[]).find(x=>x.com===CW&&x.kind==='gdrive');if(url&&!isUrl(url))return toast('أدخل رابطاً صحيحاً يبدأ بـ https://',1);
+  if(!url)return gd?act(()=>API('del',{mod:'cdoc',id:gd.id}),'تم إلغاء الربط'):closeM();GDV=false;return act(()=>API('save',{mod:'cdoc',doc:gd?{id:gd.id,drive:url}:{com:CW,kind:'gdrive',title:'Google Drive',drive:url}}),'تم ربط مجلد Google Drive ✓')}
+ if('gdv' in ds){GDV=!GDV;render();return}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.fup){const L=[...el.files];el.value='';fxUpload(el.dataset.fup,L)}});
+document.addEventListener('input',e=>{if(e.target.id==='fq'){FQ=e.target.value.trim();const p=e.target.selectionStart;render();const q=$('#fq');if(q){q.focus();q.setSelectionRange(p,p)}}});
+['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('[data-fdrop]');if(z){e.preventDefault();z.classList.add('drag')}}));
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('[data-fdrop]');if(z&&!z.contains(e.relatedTarget))z.classList.remove('drag')});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-fdrop]');if(!z)return;e.preventDefault();z.classList.remove('drag');fxUpload(z.dataset.fdrop,[...(e.dataTransfer?.files||[])])});
+
 /* ---- modals ---- */
 function ctkModal(id,preset){const t=id?(D.task||[]).find(x=>x.id===id):{com:CW,status:'لم تبدأ',w:'3',...(preset||{})};if(!t)return;const c=comById(t.com),r=comRole(me(),c),mg=isMgr(r),own=t.owner===me().id,rater=r==='head'||r==='chair';
  if(t._hid||!r&&!own)return modal(esc(t.title),`<div class="row" style="margin-bottom:12px"><span class="cpill" style="--cc:${comCol(c)}">${ic('com')}${esc(c?.name||'')}</span><span class="pill p-gray">${esc(t.status||'')}</span></div><p>من ${fmtD(tStart(t))} إلى ${fmtD(t.due)} · الإنجاز ${tPct(t)}%</p>${t._hid?`<p class="small muted">${ic('lock',15)} تفاصيل إسناد المهمة متاحة لأعضاء اللجنة ورئيس القسم فقط.</p>`:''}`);
@@ -1011,6 +1103,10 @@ function actModal(id){const a=id?(D.act||[]).find(x=>x.id===id):{com:CW,date:tod
  `<button class="btn pri lg" data-csave="act:${id||''}">حفظ</button><button class="btn" data-act="close">إلغاء</button>${id&&(mg||a.by===me().id)?`<button class="btn bad" data-cdel="act:${id}" style="margin-inline-start:auto">حذف</button>`:''}`,true)}
 
 function cdocModal(id,kind){const x=id?(D.cdoc||[]).find(y=>y.id===id):{com:CW,kind,year:'1448',files:[],title:kind==='plan'?'الخطة السنوية للجنة':''};
+ if(x.kind==='reg')return modal(id?'تعديل المجلد':'مجلد جديد',`<form id="df"><input type="hidden" name="kind" value="reg"><div class="fg"><div class="f full"><label>اسم المجلد</label><input class="in" name="title" value="${esc(x.title)}" placeholder="مثال: اللوائح التنظيمية"></div>
+ <div class="f full"><label>وصف مختصر (اختياري)</label><textarea class="in" name="note" rows="2">${esc(x.note)}</textarea></div>
+ <div class="f full"><label>${ic('cloud',16)} رابط المجلد على Google Drive (اختياري)</label><input class="in" name="drive" dir="ltr" placeholder="https://drive.google.com/drive/folders/..." value="${esc(x.drive||'')}"><span class="small muted">يظهر زر «فتح في Google Drive» داخل المجلد — اجعل مشاركة المجلد «أي شخص لديه الرابط».</span></div>
+ ${id?'':`<div class="f full"><label>الملفات (يمكن رفعها لاحقاً بالسحب والإفلات)</label>${upl(x.files,x.com)}</div>`}</div></form>`,`<button class="btn pri lg" data-csave="cdoc:${id||''}">${ic('folder')}حفظ</button><button class="btn" data-act="close">إلغاء</button>${id?`<button class="btn bad" data-cdel="cdoc:${id}" style="margin-inline-start:auto">حذف المجلد</button>`:''}`);
  modal((id?'تحديث ':'رفع ')+(x.kind==='plan'?'الخطة السنوية':'لائحة / دليل'),`<form id="df"><input type="hidden" name="kind" value="${esc(x.kind)}"><div class="fg"><div class="f full"><label>العنوان</label><input class="in" name="title" value="${esc(x.title)}"></div>
  <div class="f"><label>العام</label><input class="in" name="year" value="${esc(x.year)}"></div><div class="f"></div><div class="f full"><label>${x.kind==='plan'?'ملخص الخطة (الأهداف، المبادرات، المؤشرات)':'ملخص'}</label><textarea class="in" name="note">${esc(x.note)}</textarea></div>
  <div class="f full"><label>الملفات</label>${upl(x.files,x.com)}</div></div></form>`,`<button class="btn pri lg" data-csave="cdoc:${id||''}">حفظ</button><button class="btn" data-act="close">إلغاء</button>${id?`<button class="btn bad" data-cdel="cdoc:${id}" style="margin-inline-start:auto">حذف</button>`:''}`,true)}
@@ -1077,7 +1173,7 @@ function evwModal(){const W=D.evalw;modal('أوزان مؤشرات تقييم ا
 
 /* ---- audit trail ---- */
 const ALB={add:'إضافة',edit:'تعديل',del:'حذف',assign:'إسناد مهمة',status:'تغيير حالة',upload:'رفع شاهد / مرفق',report:'رفع تقرير',review:'اطلاع على تقرير',login:'دخول'};
-const AMOD={req:'طلب',task:'مهمة',kpi:'مؤشر',meet:'اجتماع',com:'لجنة',dec:'قرار',let:'خطاب',pol:'دليل',act:'نشاط',cdoc:'خطة / لائحة',crep:'تقرير دوري',file:'ملف',users:'مستخدم',sys:'النظام',eval:'تقييم الأداء'};
+const AMOD={req:'طلب',task:'مهمة',kpi:'مؤشر',meet:'اجتماع',com:'لجنة',dec:'قرار',let:'خطاب',pol:'دليل',act:'نشاط',cdoc:'خطة / مجلد ملفات',crep:'تقرير دوري',file:'ملف',users:'مستخدم',sys:'النظام',eval:'تقييم الأداء'};
 function auditRows(comId){let L=AUD||[];if(comId)L=L.filter(l=>l.com===comId);if(AF.c)L=L.filter(l=>l.com===AF.c);if(AF.u)L=L.filter(l=>l.by===AF.u);if(AF.t)L=L.filter(l=>l.act===AF.t);if(AF.q)L=L.filter(l=>(l.title+' '+(l.det||'')).includes(AF.q));return L}
 function auditView(comId){if(!AUD){API('audit').then(r=>{AUD=r.log||[];render()}).catch(e=>{AUD=[];toast(errMsg(e),1)});return'<div class="card empty">جارٍ تحميل السجل…</div>'}
  const L=auditRows(comId);const users=[...new Set((AUD||[]).map(l=>l.by))];
@@ -1094,7 +1190,7 @@ async function getFile(id,name){try{toast('جارٍ تحميل الملف…');c
  const url=URL.createObjectURL(new Blob([u8],{type:r.type}));const a=document.createElement('a');a.href=url;a.download=r.name||name||'file';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6e4)}catch(e){toast(errMsg(e),1)}}
 function printHTML(h){let pa=$('#printarea');if(!pa){pa=document.createElement('div');pa.id='printarea';document.body.appendChild(pa)}pa.innerHTML=`<div class="paper"><div class="ph"><div><b>${esc(D.org.name||'القسم')}</b><div style="font-size:.85em;color:#5b6680">${esc(D.org.sub||'')}</div></div><div style="font-size:.85em;color:#5b6680">${fmtT(Date.now())}</div></div>${h}</div>`;document.body.classList.add('printing');print();document.body.classList.remove('printing')}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-cw],[data-ct],[data-ht],[data-cf],[data-ctk],[data-cnew],[data-cedit],[data-csave],[data-cdel],[data-fget],[data-frm],[data-star],[data-evp],[data-evm],[data-evw],[data-evsave],[data-evprint],[data-crep],[data-crgen],[data-crprint],[data-actprint],[data-cmem],[data-cmsave],[data-cmeet2],[data-sosmeet],[data-audcsv],[data-audref],[data-doc2]');if(!t||!D)return;const ds=t.dataset;
- if('cw' in ds){CW=ds.cw;CT='board';AUD=null;PAGE='com';if(location.hash!=='#com')location.hash='com';render();scrollTo(0,0);return}
+ if('cw' in ds){CW=ds.cw;CT='board';FD='';FQ='';GDV=false;AUD=null;PAGE='com';if(location.hash!=='#com')location.hash='com';render();scrollTo(0,0);return}
  if(ds.ct){CT=ds.ct;if(CT==='audit')AUD=null;render();return}
  if(ds.ht){HT=ds.ht;if(HT==='audit')AUD=null;render();return}
  if('cf' in ds){CF=ds.cf;render();return}
@@ -1385,7 +1481,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-go],
   case'photoDel':$('#phPrev').dataset.v='';$('#phPrev').innerHTML='<span class="muted">بدون صورة</span>';return;
   case'xls':return exportXls();
   case'more':{const items=nav();modal('كل الأقسام',`<div class="more-g">${items.map(([k,n,i])=>`<a class="${PAGE===k?'on':''}" data-go="${k}" onclick="closeM()">${ic(i)}<span>${n}</span></a>`).join('')}
-   <a data-act="myPhoto">${ic('users')}<span>صورتي</span></a><a data-act="myWa">${ic('wa')}<span>واتساب${me().phone?' ✓':''}</span></a><a data-act="pw">${ic('lock')}<span>كلمة المرور</span></a><a data-act="logout" onclick="closeM()">${ic('out')}<span>خروج</span></a></div>`);return}
+   <a data-act="myPhoto">${ic('users')}<span>صورتي</span></a><a data-act="myWa">${ic('wa')}<span>واتساب${me().phone?' ✓':''}</span></a><a data-act="pw">${ic('lock')}<span>كلمة المرور</span></a><a data-act="logout" onclick="closeM()">${ic('out')}<span>خروج</span></a></div><div class="more-cr">${credit}</div>`);return}
   case'myWaSave':return act(async()=>{const r=await API('myPhone',{phone:$('#myPh').value,waOpt:$('#myWaOpt')?$('#myWaOpt').checked:true});D.me=r.me},'تم حفظ رقم الواتساب ✓');
   case'waTest':return act(()=>API('waTest'),'أُرسلت رسالة تجريبية إلى رقمك ✓');
   case'readAll':return act(()=>API('read'));
