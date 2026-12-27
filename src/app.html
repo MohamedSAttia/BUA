@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>نظام متابعة أعمال القسم</title>
+<title>ناظم</title>
 <!--SRV-->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -131,6 +131,7 @@ td{padding:14px 12px;border-bottom:1px solid var(--line)}tr.click{cursor:pointer
 .lgn .intro{background:linear-gradient(155deg,#1B3A8C,#2747A0 55%,#16336F);color:#fff;padding:44px;position:relative;overflow:hidden}
 .lgn .intro:after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(127,211,107,.35),transparent 70%);inset-inline-end:-80px;bottom:-90px}
 .lgn .intro h2{font-size:2em;margin:0 0 12px;line-height:1.3}.lgn .intro p{opacity:.88;margin:0 0 24px}
+.mis{border-inline-start:4px solid #7FD36B;padding:4px 16px;margin:0 0 24px;position:relative;z-index:1}.mis small{font-weight:700;color:var(--ok)}.mis b{display:block;font-size:1.15em;line-height:1.6}.mis span{display:block;font-size:.92em;opacity:.85;text-align:start}.lgn .mis small{color:#9BE58A}
 .feat{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative;z-index:1}
 .feat span{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-weight:600;font-size:.92em}
 .feat .ico{color:#9BE58A}
@@ -364,7 +365,7 @@ let D=null,PAGE=location.hash.slice(1)||'home',F={st:'all',q:''},POP=false;
 const me=()=>D.me,CAN=(m,p)=>can(D.me,m,p);
 const pname=id=>(D.people.find(p=>p.id===id)||{}).name||id||'—';
 const isLate=t=>t.due&&t.status!=='مكتملة'&&t.due<today();
-const SP={'عند رئيس القسم':'p-warn','عند العميد':'p-warn','معتمد':'p-ok','مرفوض':'p-bad','معاد للاستكمال':'p-blue'};
+const SP={'عند رئيس القسم':'p-warn','معتمد':'p-ok','مرفوض':'p-bad','معاد للاستكمال':'p-blue'};
 const TS={'لم تبدأ':'p-gray','جارية':'p-warn','قيد المراجعة':'p-blue','مكتملة':'p-ok'};
 const upcoming=()=>(D.meet||[]).filter(m=>m.status!=='منعقد'&&(m.date||'')>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
 const ids=v=>String(v||'').split(',').filter(Boolean);
@@ -378,9 +379,11 @@ const errMsg=e=>({phone:'رقم الواتساب غير صحيح — اكتبه 
 async function load(){try{D=await API('boot');render()}catch(e){D=null;renderLogin(e.code===401?'':errMsg(e))}}
 const credit=`<span class="cr"><b>إعداد وفكرة وتصميم: د. خالد البلوي — جميع الحقوق محفوظة © 2026</b><small>إشراف ومتابعة: أ.د. ساري الزهراني</small></span>`;
 
+const MISSION={ar:'أن نكون قسماً رائداً في مجال تعلّم اللغات الأجنبية وأبحاثها.',en:'To be a leading department in the field of foreign language learning and research.'};
+const mission=()=>`<div class="mis"><small>رسالة القسم</small><b>${MISSION.ar}</b><span lang="en"><bdi dir="ltr">${MISSION.en}</bdi></span></div>`;
 function renderLogin(msg=''){
- $('#root').innerHTML=`<div class="lgn"><header class="hdr"><div class="ttl"><b>نظام متابعة أعمال القسم</b><small>بوابة القيادة</small></div><div class="sp"></div>${themeBtns()}</header>
- <div class="box"><div class="panel"><div class="intro"><h2>كل ما يحتاج قرارك<br>في شاشة واحدة</h2><p>تابع الطلبات وخط سيرها، والمهام ونسبة إنجازها، ومؤشرات الأداء — واعتمد بضغطة واحدة من المكتب أو الجوال.</p>
+ $('#root').innerHTML=`<div class="lgn"><header class="hdr"><div class="ttl"><b>ناظم</b><small>بوابة القيادة</small></div><div class="sp"></div>${themeBtns()}</header>
+ <div class="box"><div class="panel"><div class="intro">${mission()}<h2>كل ما يحتاج قرارك<br>في شاشة واحدة</h2><p>تابع الطلبات وخط سيرها، والمهام ونسبة إنجازها، ومؤشرات الأداء — واعتمد بضغطة واحدة من المكتب أو الجوال.</p>
  <div class="feat"><span>${ic('flow')}خط سير الطلبات</span><span>${ic('check')}اعتماد بضغطة</span><span>${ic('task')}متابعة المهام</span><span>${ic('kpi')}مؤشرات الأداء</span><span>${ic('bell')}تنبيهات فورية</span><span>${ic('lock')}صلاحيات لكل مستخدم</span></div></div>
  <form id="lf"><h2>تسجيل الدخول</h2><p class="muted" style="margin:0">أدخل اسم المستخدم وكلمة المرور</p>
  <div class="f"><label>اسم المستخدم</label><input class="in" id="lu" autocomplete="username" dir="ltr" required></div>
@@ -400,11 +403,11 @@ function alerts(){const a=[];const late=(D.task||[]).filter(t=>isLate(t)&&(t.own
  const ib=(D.crep||[]).filter(r=>r.status==='مرسل');if(me().admin&&ib.length)a.push({text:`${ib.length} تقرير دوري من اللجان بانتظار اطلاعك`,mod:'com',ht:'inbox'});return a}
 const unread=()=>D.notif.filter(n=>!n.read).length+alerts().length;
 let LASTP='';
-function stampFx(st){const m={'معتمد':['معتمد','check','var(--ok)'],'عند العميد':['أُحيل للعميد','left','var(--ok)'],'مرفوض':['مرفوض','x','var(--bad)'],'معاد للاستكمال':['أُعيد للاستكمال','back','var(--pri)']}[st];if(!m)return;
+function stampFx(st){const m={'معتمد':['معتمد','check','var(--ok)'],'مرفوض':['مرفوض','x','var(--bad)'],'معاد للاستكمال':['أُعيد للاستكمال','back','var(--pri)']}[st];if(!m)return;
  const e=document.createElement('div');e.className='stamp';e.style.color=m[2];e.innerHTML=ic(m[1])+m[0];document.body.appendChild(e);setTimeout(()=>e.remove(),1700)}
 function countUp(root){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;root.querySelectorAll('.tile .n,.rt-n,.stg .n,.cu').forEach(el=>{const m=el.textContent.trim().match(/^([\d.]+)(%?)$/);if(!m)return;const to=+m[1],dec=(m[1].split('.')[1]||'').length,t0=performance.now(),d=900;if(!to)return;el.textContent=(0).toFixed(dec)+m[2];const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=(to*e).toFixed(dec)+m[2];if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 function render(){const items=nav();if(!items.some(n=>n[0]===PAGE))PAGE='home';const cnt={req:CAN('req','ap')?pending().length:0,task:(D.task||[]).filter(t=>t.owner===me().id&&t.status!=='مكتملة').length,let:CAN('let','ap')?(D.let||[]).filter(l=>l.status!=='معتمد').length:0,meet:upcoming().filter(m=>m.date===today()).length};
- $('#root').innerHTML=`<header class="hdr"><div class="ttl"><b>نظام متابعة أعمال القسم</b><small>${esc(me().title||'')}</small></div><div class="sp"></div>
+ $('#root').innerHTML=`<header class="hdr"><div class="ttl"><b>ناظم</b><small>${esc(me().title||'')}</small></div><div class="sp"></div>
  ${themeBtns()}<button class="hb" data-act="bell" title="التنبيهات">${ic('bell')}<span class="lbl">التنبيهات</span>${unread()?`<span class="dot">${unread()}</span>`:''}</button>
  <div class="me" data-act="menu">${av(me().id,me().name)}<div><b>${esc(me().name)}</b><small>${esc(me().admin?'مدير النظام':me().title||'')}</small></div></div></header>
  <div class="wrap"><nav class="side">${items.map(([k,n,i,g],j)=>`${g&&g!==(items[j-1]||[])[3]?`<div class="grp">${g}</div>`:''}<a class="${PAGE===k?'on':''}" data-go="${k}">${ic(i)}${n}${cnt[k]?`<span class="cnt">${cnt[k]}</span>`:''}</a>`).join('')}
@@ -421,10 +424,10 @@ function steps(r){const st=r.status;const idx=FLOW.indexOf(st);const rej=st==='�
  const reached=Math.max(1,...(r.hist||[]).map(h=>FLOW.indexOf(h.s)));
  return`<div class="steps">${FLOW.map((s,i)=>{let c='';if(rej||ret){if(i<reached)c='done';else if(i===reached)c='bad'}else if(i<idx||st==='معتمد')c='done';else if(i===idx)c='cur';
   const lab=(rej||ret)&&i===reached?(rej?'مرفوض':'معاد للاستكمال'):s;return`<div class="st ${c}" style="--i:${i}"><i>${c==='done'?'✓':c==='bad'?(rej?'✕':'↩'):i+1}</i>${lab}</div>`}).join('')}</div>`}
-function decisionBtns(r,wrap=true){if(!CAN('req','ap')||!PENDING.includes(r.status))return'';const fin=r.status==='عند العميد';
- const b=`<button class="btn ok lg" data-st="${fin?'معتمد':'عند العميد'}" data-rid="${r.id}">${ic('check')}${fin?'اعتماد نهائي':'اعتماد وإحالة للعميد'}</button><button class="btn warn" data-st="معاد للاستكمال" data-rid="${r.id}">${ic('back')}إعادة للاستكمال</button><button class="btn bad" data-st="مرفوض" data-rid="${r.id}">${ic('x')}رفض</button>`;return wrap?`<div class="acts">${b}</div>`:b}
-function pipeline(){const R=D.req||[];const c=s=>R.filter(r=>r.status===s).length;const S=[['عند رئيس القسم','cur'],['عند العميد','cur'],['معتمد','done']];
- return`<div class="pipe">${S.map(([s,k],i)=>`${i?`<div class="arr ${i===2?'ok':''}">${ic('left')}${c(S[i-1][0])?'<span class="fl"></span><span class="fl"></span>':''}</div>`:''}<div class="stg ${c(s)?k:''}" data-flt="${s}"><div class="n">${c(s)}</div><div class="l">${s}</div></div>`).join('')}</div>
+function decisionBtns(r,wrap=true){if(!CAN('req','ap')||!PENDING.includes(r.status))return'';
+ const b=`<button class="btn ok lg" data-st="معتمد" data-rid="${r.id}">${ic('check')}اعتماد</button><button class="btn warn" data-st="معاد للاستكمال" data-rid="${r.id}">${ic('back')}إعادة للاستكمال</button><button class="btn bad" data-st="مرفوض" data-rid="${r.id}">${ic('x')}رفض</button>`;return wrap?`<div class="acts">${b}</div>`:b}
+function pipeline(){const R=D.req||[];const c=s=>R.filter(r=>r.status===s).length;const S=[['عند رئيس القسم','cur'],['معتمد','done']];
+ return`<div class="pipe">${S.map(([s,k],i)=>`${i?`<div class="arr ok">${ic('left')}${c(S[i-1][0])?'<span class="fl"></span><span class="fl"></span>':''}</div>`:''}<div class="stg ${c(s)?k:''}" data-flt="${s}"><div class="n">${c(s)}</div><div class="l">${s}</div></div>`).join('')}</div>
  <div class="side-st"><div class="stg" data-flt="معاد للاستكمال"><div class="n">${c('معاد للاستكمال')}</div><div class="l small">معاد للاستكمال</div></div><div class="stg" data-flt="مرفوض"><div class="n">${c('مرفوض')}</div><div class="l small">مرفوض</div></div></div>`}
 
 const V={};
@@ -434,7 +437,7 @@ V.home=()=>{const T=D.task||[],K=D.kpi||[],R=D.req||[];const late=T.filter(isLat
  tiles.push(['req','طلبات معتمدة',R.filter(r=>r.status==='معتمد').length,'var(--okL)','var(--ok)','check','معتمد']);
  tiles.push(['task','مهام متأخرة',late.length,late.length?'var(--badL)':'var(--okL)',late.length?'var(--bad)':'var(--ok)','clock','']);
  tiles.push(['task','نسبة إنجاز المهام',rate+'%','var(--priL)','var(--pri)','task','']);
- return`<div class="hello">${av(me().id,me().name)}<div><h1>${h<12?'صباح الخير':'مساء الخير'}، ${esc(me().name.split(' ').slice(0,2).join(' '))}${SRV?'<span class="live"><i></i>مباشر</span>':''}</h1><p>${ap?(pending().length?`لديك <b>${pending().length}</b> طلبات بانتظار قرارك`:'لا توجد طلبات بانتظار قرارك — كل شيء منجز ✓'):'هذه خلاصة أعمالك اليوم'}</p></div></div>
+ return`${mission()}<div class="hello">${av(me().id,me().name)}<div><h1>${h<12?'صباح الخير':'مساء الخير'}، ${esc(me().name.split(' ').slice(0,2).join(' '))}${SRV?'<span class="live"><i></i>مباشر</span>':''}</h1><p>${ap?(pending().length?`لديك <b>${pending().length}</b> طلبات بانتظار قرارك`:'لا توجد طلبات بانتظار قرارك — كل شيء منجز ✓'):'هذه خلاصة أعمالك اليوم'}</p></div></div>
  <div class="grid g4">${tiles.map(([go,l,n,bg,fg,i,f])=>`<div class="card tile" data-go="${go}" ${f?`data-f="${f}"`:''}><div class="ti" style="background:${bg};color:${fg}">${ic(i)}</div><div><div class="n">${n}</div><div class="l">${l}</div></div></div>`).join('')}</div>
  <div class="grid g21" style="margin-top:20px"><div class="card"><h3>${ic(ap?'alert':'req')}${ap?'ينتظر قرارك الآن':'طلباتي'}<span class="sp"></span>${CAN('req','a')?`<button class="btn sm pri" data-new="req">${ic('plus')}طلب جديد</button>`:''}</h3>
  ${mine.slice(0,4).map(r=>`<div class="dc"><div class="t"><b data-open="${r.id}">${esc(r.title)}</b><span class="pill ${SP[r.status]}">${esc(r.status)}</span></div><div class="small muted">${esc(r.applicant||pname(r.by))} · ${esc(r.type||'')} · مطلوب قبل ${fmtD(r.due)}</div>${steps(r)}${decisionBtns(r)}</div>`).join('')||'<div class="empty">لا شيء ينتظر — ممتاز ✓</div>'}
@@ -446,7 +449,7 @@ V.home=()=>{const T=D.task||[],K=D.kpi||[],R=D.req||[];const late=T.filter(isLat
  ${CAN('kpi','v')&&K.length?`<div class="card" style="margin-top:20px"><h3>${ic('kpi')}مؤشرات الأداء<span class="sp"></span><button class="btn sm ghost" data-go="kpi">الكل</button></h3><div class="grid g3">${K.slice(0,6).map(k=>`<div><div class="row" style="justify-content:space-between"><span>${esc(k.name)}</span><b style="color:${kBad(k)?'var(--warn)':'var(--ok)'}">${esc(k.actual)}${k.unit==='%'?'%':' '+esc(k.unit)}</b></div><div class="bar" style="margin-top:6px"><i style="width:${kPct(k)}%;background:${kBad(k)?'var(--warn)':'var(--ok)'}"></i></div><div class="small muted">المستهدف ${esc(k.target)} — ${kBad(k)?'يحتاج تحسين':'محقق'}</div></div>`).join('')}</div></div>`:''}`};
 V.req=()=>{let R=(D.req||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));const S=[['all','الكل'],['pend','بانتظار القرار'],['معتمد','معتمد'],['معاد للاستكمال','معاد للاستكمال'],['مرفوض','مرفوض']];
  if(F.st==='pend')R=R.filter(r=>PENDING.includes(r.status));else if(F.st!=='all')R=R.filter(r=>r.status===F.st);if(F.q)R=R.filter(r=>(r.title+r.applicant+r.type).includes(F.q));
- return`<h1 class="pg">الطلبات وخط السير</h1><p class="sub">كل طلب يمر بمراحل واضحة: تقديم ← رئيس القسم ← العميد ← معتمد</p>
+ return`<h1 class="pg">الطلبات وخط السير</h1><p class="sub">كل طلب يمر بمراحل واضحة: تقديم ← رئيس القسم ← معتمد</p>
  <div class="tools"><div class="chips">${S.map(([k,n])=>`<button class="chip ${F.st===k?'on':''}" data-flt="${k}">${n}</button>`).join('')}${PENDING.includes(F.st)?`<button class="chip on">${F.st}</button>`:''}</div><input class="in search" id="q" placeholder="ابحث عن طلب…" value="${esc(F.q)}"><div style="flex:1"></div>${CAN('req','a')?`<button class="btn pri" data-new="req">${ic('plus')}طلب جديد</button>`:''}</div>
  ${R.map(r=>`<div class="rq" data-open="${r.id}"><div class="t"><b>${esc(r.title)}</b><span class="pill ${SP[r.status]}">${esc(r.status)}</span></div><div class="small muted">${esc(r.applicant||pname(r.by))} · ${esc(r.type||'')} · أولوية ${esc(r.priority||'—')} · مطلوب قبل ${fmtD(r.due)}</div>${steps(r)}</div>`).join('')||'<div class="card empty">لا توجد طلبات هنا</div>'}`};
 V.task=()=>{const T=D.task||[];const cols=['لم تبدأ','جارية','قيد المراجعة','مكتملة'];
@@ -862,7 +865,7 @@ function exportXls(){const x=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;'
   ...S.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheetXml(s)])];
  const a=document.createElement('a');a.href=URL.createObjectURL(zipStore(files));a.download=`BUA-report-${today()}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const PERIODS=[['m','هذا الشهر',30],['q','آخر 3 أشهر',91],['y','آخر 12 شهراً',365],['all','كل الفترات',0]];
-const RC={'عند رئيس القسم':'#F2B54E','عند العميد':'#E8892E','معتمد':'#17A673','معاد للاستكمال':'#3B82F6','مرفوض':'#E0524A'};
+const RC={'عند رئيس القسم':'#F2B54E','معتمد':'#17A673','معاد للاستكمال':'#3B82F6','مرفوض':'#E0524A'};
 function donut(parts,size=170){const tot=parts.reduce((a,p)=>a+p[1],0)||1;let acc=0;const r=60,c=2*Math.PI*r;
  return`<svg viewBox="0 0 170 170" width="${size}" height="${size}" role="img" aria-label="توزيع الطلبات"><circle cx="85" cy="85" r="${r}" fill="none" stroke="var(--line)" stroke-width="22"/><g class="dn-ring">${parts.filter(p=>p[1]).map(([l,v,col])=>{const len=v/tot*c,seg=`<circle cx="85" cy="85" r="${r}" fill="none" stroke="${col}" stroke-width="22" stroke-dasharray="${len} ${c-len}" stroke-dashoffset="${-acc}" transform="rotate(-90 85 85)"><title>${l}: ${v}</title></circle>`;acc+=len;return seg}).join('')}</g><text class="cu" x="85" y="82" text-anchor="middle" font-size="30" font-weight="700" fill="currentColor">${parts.reduce((a,p)=>a+p[1],0)}</text><text x="85" y="104" text-anchor="middle" font-size="12" fill="var(--mu)">طلب</text></svg>`}
 function gauge(v){const a=Math.PI*(1-v/100),x=90+70*Math.cos(a),y=90-70*Math.sin(a),col=v>=80?'#17A673':v>=60?'#E8B33E':'#E0524A';
@@ -878,7 +881,7 @@ const repDept=()=>{const per=PERIODS.find(p=>p[0]===REPP)||PERIODS[3],since=per[
  const cnt=s=>R.filter(r=>r.status===s).length,ok=cnt('معتمد'),rej=cnt('مرفوض'),pend=R.filter(r=>PENDING.includes(r.status)).length,decided=ok+rej;
  const dur=R.filter(r=>r.status==='معتمد'&&r.hist?.length>1).map(r=>(r.hist[r.hist.length-1].at-r.hist[0].at)/864e5),avg=dur.length?dur.reduce((a,b)=>a+b,0)/dur.length:null;
  const stage=(from,to)=>{const v=R.map(r=>{const h=r.hist||[],a=h.find(x=>x.s===from),b=h.find(x=>x.s===to);return a&&b&&b.at>=a.at?(b.at-a.at)/864e5:null}).filter(x=>x!==null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
- const sHead=stage('عند رئيس القسم','عند العميد'),sDean=stage('عند العميد','معتمد');
+ const sHead=stage('عند رئيس القسم','معتمد');
  const done=T.filter(t=>t.status==='مكتملة').length,late=T.filter(isLate),taskRate=T.length?Math.round(done/T.length*100):0,onTime=T.length?Math.round((T.length-late.length)/T.length*100):100;
  const kOk=K.filter(k=>k.actual!==''&&!kBad(k)).length,kRate=K.length?Math.round(kOk/K.length*100):null,apRate=decided?Math.round(ok/decided*100):null;
  const parts=[apRate,taskRate,onTime,kRate].filter(x=>x!==null&&!isNaN(x)),score=parts.length?Math.round(parts.reduce((a,b)=>a+b,0)/parts.length):0;
@@ -894,19 +897,19 @@ const repDept=()=>{const per=PERIODS.find(p=>p[0]===REPP)||PERIODS[3],since=per[
  <div class="rep-cover"><div><div class="rep-k">التقرير التنفيذي لأعمال القسم</div><h1>${esc(D.org.name||'القسم')}</h1>${D.org.sub?`<div class="rep-sub">${esc(D.org.sub)}</div>`:''}<div class="rep-meta">الفترة: <b>${per[1]}</b> · تاريخ الإصدار: ${new Date().toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'})} · أعدّه: ${esc(me().name)}</div></div>
  <div class="rep-score">${gauge(score)}<div class="rep-lv">${level}</div><div class="small">المؤشر العام للأداء</div></div></div>
  <div class="card rep-sum"><h3>${ic('rep')}الملخص التنفيذي</h3><p>${summary}</p></div>
- <div class="rep-tiles">${tile('إجمالي الطلبات',R.length,'#3B82F6','req')}${tile('معتمدة',ok,'#17A673','check',apRate!==null?`نسبة الاعتماد ${apRate}%`:'')}${tile('بانتظار القرار',pend,'#E8892E','clock')}${tile('متوسط أيام الاعتماد',f1(avg),'#7C5CD6','flow',sHead!==null||sDean!==null?`رئيس القسم ${f1(sHead)} · العميد ${f1(sDean)}`:'')}
+ <div class="rep-tiles">${tile('إجمالي الطلبات',R.length,'#3B82F6','req')}${tile('معتمدة',ok,'#17A673','check',apRate!==null?`نسبة الاعتماد ${apRate}%`:'')}${tile('بانتظار القرار',pend,'#E8892E','clock')}${tile('متوسط أيام الاعتماد',f1(avg),'#7C5CD6','flow')}
  ${tile('المهام',T.length,'#0EA5B7','task')}${tile('نسبة الإنجاز',taskRate+'%','#17A673','kpi')}${tile('مهام متأخرة',late.length,late.length?'#E0524A':'#17A673','alert')}${tile('الاجتماعات والقرارات',MT.length+' / '+DC.length,'#475569','meet',LT.length?`${LT.length} خطاب`:'')}</div>
  <div class="grid g2" style="margin-top:18px"><div class="card"><h3>توزيع الطلبات حسب المرحلة</h3><div class="row" style="gap:20px;flex-wrap:wrap;justify-content:center">${donut(Object.entries(RC).map(([k,c])=>[k,cnt(k),c]))}<div class="lgd">${Object.entries(RC).map(([k,c])=>`<div><i class="lg-dot" style="background:${c}"></i>${k}<b>${cnt(k)}</b></div>`).join('')}</div></div></div>
  <div class="card"><h3>حركة الطلبات (آخر 6 أشهر)</h3>${monthly(D.req||[])}</div></div>
  <div class="grid g2" style="margin-top:18px"><div class="card"><h3>الطلبات حسب النوع</h3>${Object.keys(types).length?hbars(Object.entries(types).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[esc(k),v]),tMax):'<div class="empty">لا طلبات في الفترة</div>'}</div>
- <div class="card"><h3>زمن المرور في خط السير (بالأيام)</h3>${hbars([['عند رئيس القسم',sHead||0,'#F2B54E',f1(sHead)],['عند العميد',sDean||0,'#E8892E',f1(sDean)],['من التقديم حتى الاعتماد',avg||0,'#17A673',f1(avg)]],Math.max(1,sHead||0,sDean||0,avg||0))}<p class="small muted" style="margin-bottom:0">${avg===null?'لا توجد طلبات معتمدة في الفترة لحساب الزمن.':avg<=3?'زمن الاعتماد ممتاز.':avg<=7?'زمن الاعتماد مناسب، ويمكن تقليصه.':'زمن الاعتماد طويل — يُقترح تحديد مدة قصوى لكل مرحلة.'}</p></div></div>
+ <div class="card"><h3>زمن المرور في خط السير (بالأيام)</h3>${hbars([['عند رئيس القسم',sHead||0,'#F2B54E',f1(sHead)],['من التقديم حتى الاعتماد',avg||0,'#17A673',f1(avg)]],Math.max(1,sHead||0,avg||0))}<p class="small muted" style="margin-bottom:0">${avg===null?'لا توجد طلبات معتمدة في الفترة لحساب الزمن.':avg<=3?'زمن الاعتماد ممتاز.':avg<=7?'زمن الاعتماد مناسب، ويمكن تقليصه.':'زمن الاعتماد طويل — يُقترح تحديد مدة قصوى لكل مرحلة.'}</p></div></div>
  <div class="card" style="margin-top:18px"><h3>الإنجاز حسب المسؤول</h3><div class="tbl"><table><tr><th>المسؤول</th><th>المهام</th><th>مكتملة</th><th>متأخرة</th><th>متوسط التقدم</th><th style="width:30%">نسبة الإنجاز</th></tr>${Object.entries(by).sort((a,b)=>b[1].n-a[1].n).map(([o,v])=>`<tr><td><span class="row">${av(o,pname(o))}${esc(pname(o))}</span></td><td>${v.n}</td><td>${v.d}</td><td style="${v.l?'color:var(--bad);font-weight:700':''}">${v.l}</td><td>${Math.round(v.p/v.n)}%</td><td><div class="row" style="flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${Math.round(v.d/v.n*100)}%;background:${v.l?'var(--warn)':'var(--ok)'}"></i></div><b class="small">${Math.round(v.d/v.n*100)}%</b></div></td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا مهام</td></tr>'}</table></div></div>
  ${K.length?`<div class="card" style="margin-top:18px"><h3>مؤشرات الأداء: المستهدف مقابل الفعلي</h3><div class="grid g2">${K.map(k=>`<div class="kp"><div class="row" style="justify-content:space-between"><b>${esc(k.name)}</b><span class="pill ${kBad(k)?'p-warn':'p-ok'}">${kBad(k)?'دون المستهدف':'محقق'}</span></div><div class="bar" style="margin:8px 0 4px;height:10px"><i style="width:${kPct(k)}%;background:${kBad(k)?'var(--warn)':'var(--ok)'}"></i></div><div class="small muted">الفعلي <b>${esc(k.actual)}</b> · المستهدف ${esc(k.target)} ${esc(k.unit==='%'?'%':k.unit||'')} · ${kPct(k)}% من المستهدف</div></div>`).join('')}</div></div>`:''}
  <div class="grid g2" style="margin-top:18px"><div class="card rep-good"><h3>${ic('check')}نقاط القوة</h3><ul>${(strengths.length?strengths:['ستظهر نقاط القوة مع تراكم البيانات.']).map(x=>`<li>${x}</li>`).join('')}</ul></div>
  <div class="card rep-imp"><h3>${ic('alert')}فرص التحسين والتوصيات</h3><ul>${improve().map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
- <div class="rep-sign"><div><div class="small muted">رئيس القسم</div><div class="ln"></div></div><div><div class="small muted">عميد الكلية</div><div class="ln"></div></div><div><div class="small muted">التاريخ</div><div class="ln"></div></div></div>
+ <div class="rep-sign"><div><div class="small muted">رئيس القسم</div><div class="ln"></div></div><div><div class="small muted">التاريخ</div><div class="ln"></div></div></div>
  ${D.log?`<div class="card noprint" style="margin-top:18px"><h3>آخر النشاطات</h3>${D.log.slice(0,10).map(l=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">${av(l.by,pname(l.by))}<div style="flex:1"><b>${esc(pname(l.by))}</b> — ${({add:'أضاف',edit:'حدّث',del:'حذف',login:'دخل النظام'})[l.act]||l.act} ${esc(l.act==='login'?'':l.title||'')}</div><span class="small muted">${ago(l.at)}</span></div>`).join('')}</div>`:''}
- <div class="rep-foot">صدر آلياً من نظام متابعة أعمال القسم · ${new Date().toLocaleString(LOC)}</div></div>`};
+ <div class="rep-foot">صدر آلياً من نظام «ناظم» · ${new Date().toLocaleString(LOC)}</div></div>`};
 function improve(){const out=[],T=D.task||[],K=D.kpi||[];const late=T.filter(isLate);if(late.length)out.push(`معالجة <b>${late.length}</b> مهمة متأخرة بإعادة جدولتها أو توزيعها.`);
  const old=pending().filter(r=>Date.now()-(r.at||0)>3*864e5);if(old.length)out.push(`<b>${old.length}</b> طلب ينتظر أكثر من 3 أيام — يُقترح تحديد مدة قصوى للرد.`);
  K.filter(kBad).forEach(k=>out.push(`رفع مؤشر «${esc(k.name)}» من ${esc(k.actual)} إلى ${esc(k.target)} بخطة ومسؤول.`));
@@ -966,8 +969,8 @@ function myWaModal(){const u=me();modal(`${ic('wa')} ربط حسابي بوات�
  `<button class="btn wa lg" data-act="myWaSave">${ic('wa')}حفظ</button><button class="btn" data-act="close">إلغاء</button>`)}
 function userModal(id){const u=id?D.users.find(x=>x.id===id):{perms:PRESETS.staff.p(),active:true,preset:'staff'};const Pm=JSON.parse(JSON.stringify(u.perms||{}));
  const mx=()=>`<table class="mx"><tr><th>القسم</th>${Object.values(PL).map(p=>`<th>${p}</th>`).join('')}</tr>${D.mods.map(m=>`<tr><td>${m.n}</td>${Object.keys(PL).map(p=>(m.viewOnly&&p!=='v')||(p==='ap'&&!m.ap)?'<td class="muted">—</td>':`<td><input type="checkbox" data-pm="${m.k}.${p}" ${Pm[m.k]?.[p]?'checked':''} ${u.admin?'disabled checked':''}></td>`).join('')}</tr>`).join('')}</table>`;
- modal(id?'تعديل المستخدم والصلاحيات':'مستخدم جديد',`<div class="fg"><div class="f"><label>الاسم</label><input class="in" id="uN" value="${esc(u.name)}"></div><div class="f"><label>اسم الدخول (بالإنجليزي)</label><input class="in" id="uI" dir="ltr" value="${esc(u.id)}" ${id?'disabled':''} placeholder="dean"></div>
- <div class="f"><label>الصفة</label><input class="in" id="uT" value="${esc(u.title)}" placeholder="عميد الكلية، رئيس القسم…"></div><div class="f"><label>البريد (اختياري)</label><input class="in" id="uE" dir="ltr" value="${esc(u.email)}"></div><div class="f"><label>${ic('wa')} رقم الواتساب</label><input class="in" id="uPh" dir="ltr" placeholder="05xxxxxxxx" value="${esc(u.phone?'+'+u.phone:'')}"></div>
+ modal(id?'تعديل المستخدم والصلاحيات':'مستخدم جديد',`<div class="fg"><div class="f"><label>الاسم</label><input class="in" id="uN" value="${esc(u.name)}"></div><div class="f"><label>اسم الدخول (بالإنجليزي)</label><input class="in" id="uI" dir="ltr" value="${esc(u.id)}" ${id?'disabled':''} placeholder="ahmed"></div>
+ <div class="f"><label>الصفة</label><input class="in" id="uT" value="${esc(u.title)}" placeholder="رئيس القسم، عضو هيئة تدريس…"></div><div class="f"><label>البريد (اختياري)</label><input class="in" id="uE" dir="ltr" value="${esc(u.email)}"></div><div class="f"><label>${ic('wa')} رقم الواتساب</label><input class="in" id="uPh" dir="ltr" placeholder="05xxxxxxxx" value="${esc(u.phone?'+'+u.phone:'')}"></div>
  <div class="f full"><label>${id?'كلمة مرور جديدة (اتركها فارغة إن لم ترد تغييرها)':'كلمة المرور'}</label><div class="row" style="flex-wrap:nowrap"><input class="in" id="uP" dir="ltr" autocomplete="new-password"><button class="btn" type="button" data-act="genPw">توليد</button></div><div class="small muted" style="margin-top:4px">10 أحرف على الأقل، ويغيّرها المستخدم عند أول دخول.</div></div></div>
  ${id==='khaled'?'':`<div class="row" style="margin:16px 0"><label class="sw"><input type="checkbox" id="uA" ${u.active?'checked':''}> الحساب مفعّل</label><label class="sw"><input type="checkbox" id="uAd" ${u.admin?'checked':''}> مدير نظام</label></div>`}
  <div class="row" style="margin:16px 0 10px"><b style="flex:1">الصلاحيات</b><span class="small muted">قالب جاهز:</span>${Object.entries(D.presets).map(([k,n])=>`<button class="chip" type="button" data-preset="${k}">${n}</button>`).join('')}</div><div id="mxw">${mx()}</div>`,
@@ -993,7 +996,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-go],
  if(ds.repp){REPP=ds.repp;render();return}
  if(ds.repv){REPV=ds.repv;render();scrollTo(0,0);return}
  if(ds.wa){try{const o=JSON.parse(ds.wa);waPick(o.t,o.ids)}catch{}return}
- if(ds.st){const msg={'عند العميد':'تم الاعتماد والإحالة للعميد ✓','معتمد':'تم الاعتماد النهائي ✓','مرفوض':'تم رفض الطلب','معاد للاستكمال':'أُعيد الطلب لصاحبه للاستكمال'}[ds.st];await act(()=>API('save',{mod:'req',doc:{id:ds.rid,status:ds.st,note:$('#stNote')?.value||''}}),msg);
+ if(ds.st){const msg={'معتمد':'تم الاعتماد ✓','مرفوض':'تم رفض الطلب','معاد للاستكمال':'أُعيد الطلب لصاحبه للاستكمال'}[ds.st];await act(()=>API('save',{mod:'req',doc:{id:ds.rid,status:ds.st,note:$('#stNote')?.value||''}}),msg);
   const r=(D?.req||[]).find(x=>x.id===ds.rid);if(r&&r.status===ds.st)stampFx(ds.st);
   // offer to tell the applicant on WhatsApp straight away
   await new Promise(res=>setTimeout(res,r&&r.status===ds.st?1300:0));if(r&&r.status===ds.st&&r.by!==me().id&&phoneOf(r.by)&&!$('#ov'))modal(`${ic('wa')} إبلاغ صاحب الطلب`,`<p style="margin-top:0">تم تسجيل القرار. هل تريد إبلاغ <b>${esc(pname(r.by))}</b> عبر واتساب برسالة جاهزة؟</p>`,`<a class="btn wa lg" href="${waURL(phoneOf(r.by),reqWaText(r))}" target="_blank" rel="noopener" onclick="setTimeout(closeM,400)">${ic('wa')}إرسال الآن</a><button class="btn" data-act="close">لاحقاً</button>`);return}

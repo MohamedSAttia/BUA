@@ -12,7 +12,7 @@ export const MODS = [
 ];
 export const PRESETS = {
   full: { n: 'صلاحيات كاملة', p: () => Object.fromEntries(MODS.map(m => [m.k, { v: 1, a: m.viewOnly ? 0 : 1, e: m.viewOnly ? 0 : 1, d: m.viewOnly ? 0 : 1, ap: m.ap ? 1 : 0 }])) },
-  lead: { n: 'قيادي (عميد / رئيس قسم)', p: () => Object.fromEntries(MODS.map(m => [m.k, { v: 1, a: m.viewOnly ? 0 : 1, e: m.viewOnly ? 0 : 1, d: m.k === 'req' ? 1 : 0, ap: m.ap ? 1 : 0 }])) },
+  lead: { n: 'قيادي (رئيس القسم)', p: () => Object.fromEntries(MODS.map(m => [m.k, { v: 1, a: m.viewOnly ? 0 : 1, e: m.viewOnly ? 0 : 1, d: m.k === 'req' ? 1 : 0, ap: m.ap ? 1 : 0 }])) },
   staff: { n: 'موظف / عضو', p: () => ({ req: { v: 1, a: 1, e: 0, d: 0, ap: 0 }, task: { v: 1, a: 0, e: 0, d: 0 }, meet: { v: 1, a: 0, e: 0, d: 0 }, com: { v: 1 }, dec: { v: 1 }, let: { v: 0 }, pol: { v: 1 }, kpi: { v: 1, a: 0, e: 0, d: 0 }, rep: { v: 0 } }) },
   view: { n: 'اطلاع فقط', p: () => Object.fromEntries(MODS.map(m => [m.k, { v: m.k === 'rep' ? 0 : 1, a: 0, e: 0, d: 0, ap: 0 }])) }
 };
@@ -30,8 +30,20 @@ const FILE_OK = /^(application\/pdf|image\/(png|jpe?g|gif|webp)|application\/msw
 const sanFiles = v => (Array.isArray(v) ? v : []).filter(f => f && /^f_[a-z0-9]+$/.test(f.id)).slice(0, 300).map(f => ({ id: f.id, name: clean(f.name, 120), type: clean(f.type, 120), size: +f.size || 0 }));
 export const httpsUrl = v => { const u = String(v ?? '').trim().slice(0, 800); return /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : ''; };
 const sanLinks = v => (Array.isArray(v) ? v : []).slice(0, 200).map(l => ({ name: clean(l?.name, 160), url: httpsUrl(l?.url) })).filter(l => l.url);
-export const FLOW = ['تقديم الطلب', 'عند رئيس القسم', 'عند العميد', 'معتمد'];
-export const PENDING = ['عند رئيس القسم', 'عند العميد'];
+export const FLOW = ['تقديم الطلب', 'عند رئيس القسم', 'معتمد'];
+export const PENDING = ['عند رئيس القسم'];
+// The dean stage was removed (v10.3): approval ends with the head of department. Records saved before that are shown
+// in the new path when read; the original history stays untouched in the database.
+const OLD_ST = 'عند العميد';
+const noDean = (m, x, view) => {
+  if (!x) return x;
+  if (m === 'req' && (x.status === OLD_ST || (view && (x.hist || []).some(h => h.s === OLD_ST)))) return { ...x, status: x.status === OLD_ST ? PENDING[0] : x.status, ...(view ? { hist: (x.hist || []).filter(h => h.s !== OLD_ST) } : {}) };
+  if (m === 'pol' && String(x.body || '').includes('برئيس القسم ثم العميد')) return { ...x, body: x.body.replace('يمر الطلب برئيس القسم ثم العميد.', POL_PATH) };
+  if (m === 'let' && x.status === 'مسودة' && x.to === 'سعادة عميد الكلية' && x.subject === 'طلب تكليف أستاذ متعاون') return { ...x, to: 'سعادة رئيس القسم' };
+  if (m === 'notif' && String(x.text || '').includes(OLD_ST)) return { ...x, text: x.text.replace(OLD_ST, PENDING[0]) };
+  return x;
+};
+const POL_PATH = 'يُعتمد الطلب من رئيس القسم.';
 const ADMIN_ID = 'khaled';
 const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const clean = (s, n = 400) => String(s ?? '').slice(0, n);
@@ -109,10 +121,9 @@ export async function handle(store, hp, sessId, act, b) {
   if (act === 'boot') {
     // upgrade data from the earlier version and load the demo once when the store is empty
     try {
-    const MAP = { 'جديد': 'عند رئيس القسم', 'قيد الدراسة': 'عند العميد' };
+    const MAP = { 'جديد': 'عند رئيس القسم', 'قيد الدراسة': 'عند رئيس القسم' };
     for (const r of await store.readCol('s_req')) if (MAP[r.status]) {
       const st = MAP[r.status]; const hist = [{ s: 'تقديم الطلب', by: r.by, at: r.at || Date.now() }, { s: 'عند رئيس القسم', by: r.by, at: (r.at || Date.now()) + 3e5 }];
-      if (st === 'عند العميد') hist.push({ s: 'عند العميد', by: r.by, at: (r.at || Date.now()) + 864e5 });
       await store.writeDoc('s_req', r.id, { ...r, status: st, hist });
     }
     if (me.preset === 'lead' && me.perms?.req && me.perms.req.d === 0 && !me.perms.req._d) { me.perms = { ...me.perms, req: { ...me.perms.req, d: 1, _d: 1 } }; await store.writeDoc('s_users', me.id, me); }
@@ -132,13 +143,13 @@ export async function handle(store, hp, sessId, act, b) {
     const out = { me: pub(me), mods: MODS, presets: Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, v.n])) };
     const coms = await store.readCol('s_com'), comOf = id => coms.find(x => x.id === id);
     const myComs = coms.filter(c => comRole(me, c));
-    // central board of committee work: head of department, leaders (dean) and every committee chair
+    // central board of committee work: head of department, leaders and every committee chair
     const central = me.admin || can(me, 'com', 'e') || coms.some(c => c.chair === me.id);
     for (const [m, c] of Object.entries(COL)) {
       if (CMODS.includes(m)) { // committee-scoped: only the committee's own people; periodic reports go to the head of department only
         out[m] = (await store.readCol(c)).filter(x => { const r = comRole(me, comOf(x.com)); return r && (m !== 'crep' || r !== 'member'); }); continue; }
       if (!(can(me, m, 'v') || m === 'task' || (m === 'meet' && myComs.length) || (m === 'com' && myComs.length))) continue;
-      let docs = await store.readCol(c);
+      let docs = (await store.readCol(c)).map(x => noDean(m, x, true));
       if (m === 'task') docs = docs.flatMap(t => {
         const cc = t.com && comOf(t.com);
         if (cc) { // committee task: assignment details stay inside the committee
@@ -161,13 +172,14 @@ export async function handle(store, hp, sessId, act, b) {
     out.wa = !!hp?.push; // automatic WhatsApp notifications configured on the server
     if (me.admin) out.users = users.map(pub);
     out.org = (await store.readOne('s_meta', 'org')) || { name: 'القسم' };
-    out.notif = (await store.readCol('s_notif')).filter(n => n.to === me.id).sort((a, b) => b.at - a.at).slice(0, 60);
+    out.notif = (await store.readCol('s_notif')).filter(n => n.to === me.id).sort((a, b) => b.at - a.at).slice(0, 60).map(n => noDean('notif', n));
     if (me.admin || can(me, 'rep', 'v')) out.log = (await store.readCol('s_log')).sort((a, b) => b.at - a.at).slice(0, 40);
     return { status: 200, body: out };
   }
   if (act === 'save') {
     const m = b.mod, c = COL[m]; if (!c) return { status: 400, body: { error: 'mod' } };
-    const d = b.doc || {}; const old = d.id ? await store.readOne(c, d.id) : null;
+    const d = b.doc || {}; const old = d.id ? noDean(m, await store.readOne(c, d.id)) : null;
+    if (m === 'req' && d.status === OLD_ST) d.status = PENDING[0]; // a page opened before the update
     const isOwnTask = m === 'task' && old && old.owner === me.id;
     const isOwnReturned = m === 'req' && old && old.by === me.id && old.status === 'معاد للاستكمال';
     // committee-scoped permissions: a committee's chair / rapporteur manage its work; members update their own tasks
@@ -279,11 +291,11 @@ export async function handle(store, hp, sessId, act, b) {
     if (m === 'act' && !old) await notify(store, mgrs(newCom), `نشاط جديد في ${newCom.name}: ${doc.title}`, 'com', newCom.id);
     if (m === 'crep' && doc.status === 'مرسل' && old?.status !== 'مرسل') await notify(store, heads, `تقرير ${doc.period || 'دوري'} من ${newCom.name} بانتظار اطلاعك`, 'com', newCom.id);
     if (m === 'crep' && doc.status === 'تمت المراجعة' && old?.status !== 'تمت المراجعة') await notify(store, [doc.by, newCom.chair].filter(x => x && x !== me.id), `اطّلع رئيس القسم على تقرير ${newCom.name}${doc.headNote ? ': ' + doc.headNote : ''}`, 'com', newCom.id);
-    return { status: 200, body: { ok: true, doc, zoomErr } };
+    return { status: 200, body: { ok: true, doc: noDean(m, doc, true), zoomErr } };
   }
   if (act === 'del') {
     const m = b.mod, c = COL[m]; if (!c) return { status: 400, body: { error: 'mod' } };
-    const old = await store.readOne(c, b.id);
+    const old = noDean(m, await store.readOne(c, b.id));
     // the applicant may withdraw their own request while nobody has decided on it yet
     const ownOpen = m === 'req' && old && old.by === me.id && ['عند رئيس القسم', 'معاد للاستكمال'].includes(old.status);
     let ok = can(me, m, 'd') || ownOpen;
@@ -340,7 +352,7 @@ export async function handle(store, hp, sessId, act, b) {
     if (!me.admin) return { status: 403, body: { error: 'forbidden' } };
     if (!hp?.push) return { status: 400, body: { error: 'wa_off' } };
     if (!me.phone) return { status: 400, body: { error: 'phone' } };
-    try { await hp.push(me, 'رسالة تجريبية من نظام متابعة أعمال القسم ✓'); return { status: 200, body: { ok: true } }; }
+    try { await hp.push(me, 'رسالة تجريبية من نظام «ناظم» ✓'); return { status: 200, body: { ok: true } }; }
     catch (e) { return { status: 502, body: { error: 'wa_fail', detail: String(e.message || e).slice(0, 300) } }; }
   }
   if (act === 'read') { // mark notifications read
@@ -390,12 +402,11 @@ export async function handle(store, hp, sessId, act, b) {
 export async function seed(store, by) {
   const day = 864e5, now = Date.now(), d = n => new Date(now + n * day).toISOString().slice(0, 10);
   const W = async (c, o) => { const id = rid(); await store.writeDoc(c, id, { id, by, at: now - Math.random() * 6 * day, upd: now, ...o }); };
-  const R = [['اعتماد خطة الفصل الدراسي الثاني', 'أكاديمي', 'عند العميد', 2, 'عالية'], ['طلب تكليف أستاذ متعاون', 'موارد بشرية', 'عند رئيس القسم', 5, 'متوسطة'], ['اعتماد نتائج الاختبارات النهائية', 'أكاديمي', 'معتمد', -3, 'عالية'],
-    ['شراء أجهزة لمعمل اللغات', 'مالي', 'عند العميد', -1, 'متوسطة'], ['طلب إجازة علمية', 'موارد بشرية', 'عند رئيس القسم', 7, 'منخفضة'], ['تعديل جدول المحاضرات', 'أكاديمي', 'مرفوض', -6, 'منخفضة'], ['مشاركة في مؤتمر دولي', 'بحثي', 'معتمد', -10, 'متوسطة'], ['طلب دعم نشر بحث', 'بحثي', 'معاد للاستكمال', 3, 'متوسطة']];
+  const R = [['اعتماد خطة الفصل الدراسي الثاني', 'أكاديمي', 'عند رئيس القسم', 2, 'عالية'], ['طلب تكليف أستاذ متعاون', 'موارد بشرية', 'عند رئيس القسم', 5, 'متوسطة'], ['اعتماد نتائج الاختبارات النهائية', 'أكاديمي', 'معتمد', -3, 'عالية'],
+    ['شراء أجهزة لمعمل اللغات', 'مالي', 'عند رئيس القسم', -1, 'متوسطة'], ['طلب إجازة علمية', 'موارد بشرية', 'عند رئيس القسم', 7, 'منخفضة'], ['تعديل جدول المحاضرات', 'أكاديمي', 'مرفوض', -6, 'منخفضة'], ['مشاركة في مؤتمر دولي', 'بحثي', 'معتمد', -10, 'متوسطة'], ['طلب دعم نشر بحث', 'بحثي', 'معاد للاستكمال', 3, 'متوسطة']];
   for (const [title, type, status, due, priority] of R) { const i = FLOW.indexOf(status), t0 = now - (4 + Math.random() * 4) * day;
     const hist = [{ s: 'تقديم الطلب', by, at: t0 }, { s: 'عند رئيس القسم', by, at: t0 + 3e5 }];
-    if (i >= 2 || status === 'مرفوض') hist.push({ s: 'عند العميد', by, at: t0 + 1.2 * day, note: 'تمت المراجعة وإحالته للعميد' });
-    if (i >= 3) hist.push({ s: 'معتمد', by, at: t0 + 2.5 * day });
+    if (i >= 2) hist.push({ s: 'معتمد', by, at: t0 + 2.5 * day });
     if (status === 'مرفوض') hist.push({ s: 'مرفوض', by, at: t0 + 2.4 * day, note: 'يتعارض مع الجدول المعتمد' });
     if (status === 'معاد للاستكمال') hist.push({ s: 'معاد للاستكمال', by, at: t0 + day, note: 'يرجى إرفاق خطاب القبول' });
     await W('s_req', { title, type, applicant: ['د. أحمد', 'د. سارة', 'أ. محمد', 'د. نورة'][Math.floor(Math.random() * 4)], status, due: d(due), priority, details: '', hist, at: t0 }); }
@@ -419,9 +430,9 @@ export async function seedExtras(store, by) {
   for (const [title, dd, time, place, com, status, agenda] of M) await W('s_meet', { title, date: d(dd), time, place, com, status, agenda, attendees: pick(4), minutes: status === 'منعقد' ? 'تمت مراجعة المؤشرات، والاتفاق على رفع نسبة إنجاز المهام قبل نهاية الشهر.' : '' });
   const DC = [['تفعيل المتابعة الإلكترونية لأعمال القسم', '12/1448', -20, 200], ['مواعيد رفع درجات أعمال الفصل', '15/1448', -8, 30], ['تشكيل فريق متابعة مؤشرات الأداء', '18/1448', -2, 365]];
   for (const [title, no, ago, dur] of DC) await W('s_dec', { title, no, date: d(ago), until: d(ago + dur), body: 'نص القرار يُكتب هنا بإيجاز، مع تاريخ السريان والجهات المعنية بالتنفيذ.', audience: 'جميع منسوبي القسم' });
-  await W('s_let', { subject: 'طلب تكليف أستاذ متعاون', to: 'سعادة عميد الكلية', body: 'السلام عليكم ورحمة الله وبركاته،\n\nنفيد سعادتكم بحاجة القسم إلى تكليف أستاذ متعاون لتدريس المقررات الشاغرة للفصل القادم، ونأمل التكرم بالموافقة.\n\nوتقبلوا خالص التحية والتقدير.', status: 'مسودة' });
+  await W('s_let', { subject: 'طلب تكليف أستاذ متعاون', to: 'سعادة رئيس القسم', body: 'السلام عليكم ورحمة الله وبركاته،\n\nنفيد سعادتكم بحاجة القسم إلى تكليف أستاذ متعاون لتدريس المقررات الشاغرة للفصل القادم، ونأمل التكرم بالموافقة.\n\nوتقبلوا خالص التحية والتقدير.', status: 'مسودة' });
   await W('s_let', { subject: 'إفادة بإنهاء المهام', to: 'من يهمه الأمر', body: 'يفيد القسم بأن صاحب الطلب قد أنهى المهام المكلف بها خلال الفصل الدراسي.\n\nوقد أعطيت له هذه الإفادة بناءً على طلبه.', status: 'معتمد', signedBy: by, signedAt: now - day, no: 'خ/2026/214' });
-  const PO = [['مدة الرد على الطلبات', 'الطلبات', 'يُرد على كل طلب خلال ثلاثة أيام عمل من وصوله إلى كل مرحلة، وإذا تجاوزها يظهر تنبيه تلقائي للمسؤول.'], ['مسار اعتماد الطلبات', 'الطلبات', 'يمر الطلب برئيس القسم ثم العميد. يجوز إعادة الطلب لصاحبه للاستكمال مع ذكر السبب.'], ['إسناد المهام ومتابعتها', 'المهام', 'لكل مهمة مسؤول واحد وموعد محدد. يحدّث المسؤول نسبة الإنجاز أسبوعياً على الأقل.'], ['محاضر الاجتماعات', 'الاجتماعات', 'يُرفع المحضر خلال يومين من الاجتماع، وتُحوَّل كل توصية إلى مهمة بمسؤول وموعد.'], ['توقيع الخطابات', 'الخطابات', 'لا يصدر الخطاب إلا بعد اعتماده من صاحب الصلاحية، ويُحفظ برقم وتاريخ.']];
+  const PO = [['مدة الرد على الطلبات', 'الطلبات', 'يُرد على كل طلب خلال ثلاثة أيام عمل من وصوله إلى كل مرحلة، وإذا تجاوزها يظهر تنبيه تلقائي للمسؤول.'], ['مسار اعتماد الطلبات', 'الطلبات', 'يُعتمد الطلب من رئيس القسم. يجوز إعادة الطلب لصاحبه للاستكمال مع ذكر السبب.'], ['إسناد المهام ومتابعتها', 'المهام', 'لكل مهمة مسؤول واحد وموعد محدد. يحدّث المسؤول نسبة الإنجاز أسبوعياً على الأقل.'], ['محاضر الاجتماعات', 'الاجتماعات', 'يُرفع المحضر خلال يومين من الاجتماع، وتُحوَّل كل توصية إلى مهمة بمسؤول وموعد.'], ['توقيع الخطابات', 'الخطابات', 'لا يصدر الخطاب إلا بعد اعتماده من صاحب الصلاحية، ويُحفظ برقم وتاريخ.']];
   for (const [title, cat, body] of PO) await W('s_pol', { title, cat, body });
 }
 
