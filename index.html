@@ -132,7 +132,6 @@ td{padding:14px 12px;border-bottom:1px solid var(--line)}tr.click{cursor:pointer
 .lgn .intro{background:linear-gradient(155deg,#1B3A8C,#2747A0 55%,#16336F);color:#fff;padding:44px;position:relative;overflow:hidden}
 .lgn .intro:after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(127,211,107,.35),transparent 70%);inset-inline-end:-80px;bottom:-90px}
 .lgn .intro h2{font-size:2em;margin:0 0 12px;line-height:1.3}.lgn .intro p{opacity:.88;margin:0 0 24px}
-.mis{border-inline-start:4px solid #7FD36B;padding:4px 16px;margin:0 0 24px;position:relative;z-index:1}.mis small{font-weight:700;color:var(--ok)}.mis b{display:block;font-size:1.15em;line-height:1.6}.mis span{display:block;font-size:.92em;opacity:.85;text-align:start}.lgn .mis small{color:#9BE58A}
 .feat{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative;z-index:1}
 .feat span{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-weight:600;font-size:.92em}
 .feat .ico{color:#9BE58A}
@@ -399,9 +398,8 @@ html[data-theme=dark] .hb .dot,html[data-theme=dark] .tabbar .cnt{color:#2A0C0A}
 html[data-theme=dark] .hero{background:#152B4E}
 .hero.solo{grid-template-columns:1fr}
 .hero .hello{margin:0}.hero .hello p{color:#C9D8EE;font-size:1.08em}.hero .hello p b{color:#F0C878}.hero .live{background:rgba(255,255,255,.1);color:#8FE3BF;font-family:"IBM Plex Sans Arabic",sans-serif;font-size:.42em}
-.hero .mis{grid-column:1/-1}
-.mis{border:0;border-top:1px solid rgba(255,255,255,.16);padding:18px 0 0;margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 20px;align-items:baseline}
-.mis small,.lgn .mis small{color:#F0C878;font-weight:600;font-size:.95em}.mis b{font-weight:500;font-size:1.05em}.mis span{grid-column:2;color:#B4C7E2;opacity:1}
+.mis{word-spacing:.12em;font-family:var(--kufi);font-weight:600;margin:0;text-align:left;text-wrap:balance}
+.hero{overflow:hidden}.hero .mis{grid-column:1/-1;margin:4px -36px -28px;padding:20px 36px 21px;background:#E0B25C;color:#0F2444;font-size:1.42em;line-height:1.35}
 .th{position:relative;display:flex;justify-content:space-between}
 .th:before{content:"";position:absolute;top:33px;inset-inline:16%;height:2px;background:#E0B25C}
 .th .stg{background:none;border:0;padding:0;border-radius:10px;color:#fff;position:relative;font:inherit}
@@ -422,7 +420,7 @@ html[data-theme=dark] .th .stg:not(.cur) .n{background:#152B4E}
 html[data-theme=dark] .lg-art{background:#0F2444}
 .lg-name{font-size:6.2em;line-height:1.15;margin:0}.lg-tag{font-size:1.25em;color:#C9D8EE;margin:4px 0 0}
 .lg-th{display:block;width:calc(100% + 120px);margin-inline:-60px;height:auto;flex:none}
-.lg-art .mis{border:0;padding:0;display:block;max-width:34em}.lg-art .mis b{font-size:1.3em;margin:4px 0}
+.lg-art .mis{font-size:2em;line-height:1.3;color:#fff}
 .lg-in{display:flex;flex-direction:column;padding:24px 40px;background:var(--sf)}.lg-in .tb{display:flex;gap:10px;justify-content:flex-end}
 .lgn form{padding:24px 0;width:min(420px,100%);margin:auto}.lgn form h2{font-size:2em}.lgn .btn.lg{border-radius:10px}
 .lg-in .cr{font-size:.82em;color:var(--mu);text-align:center;align-items:center}
@@ -438,13 +436,27 @@ html[data-theme=dark] .lg-art{background:#0F2444}
  .hdr{height:62px;padding:0 14px;background:var(--navy);border:0;color:#fff}.hdr .brand{display:flex}.hdr .brand svg{width:34px;height:34px}.hdr .brand b{font-size:1.45em}.hdr .ttl{display:none}
  .hb{border-color:rgba(255,255,255,.24);color:#fff}.hb:hover{background:rgba(255,255,255,.1);color:#fff}.me{border:0;padding:0}.hb .dot{border-color:var(--navy)}
  .pop{top:68px;inset-inline-end:3vw}.tabbar{background:var(--sf)}.tabbar a.on{color:var(--tx)}.tabbar a.on .ico{color:var(--gold)}
- .hero{padding:22px 18px;gap:22px;border-radius:14px}.hero .hello .av{width:48px;height:48px}.hero .hello h1{font-size:1.45em}.mis{display:block}.mis b{margin:2px 0}
+ .hero{padding:22px 18px;gap:22px;border-radius:14px}.hero .hello .av{width:48px;height:48px}.hero .hello h1{font-size:1.45em}.hero .mis{margin:0 -18px -22px;padding:16px 18px;font-size:1.18em}
  .th .stg .n{width:60px;height:60px;font-size:1.55em}.th:before{top:29px}
  .grid.g4{gap:0}.grid.g4>.tile{padding:16px 14px}.tile .ti{width:34px;height:34px}.tile .n,.rt-n{font-size:1.8em}.tile .l{font-size:.88em}.card{padding:18px 16px}
  .rt{padding:14px}.rt-l{font-size:.86em}.rep-cover{padding:22px 18px}
  .ctabs button{padding:0 12px}
- .lgn{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.lg-art{padding:26px 22px 22px;gap:10px}.lg-name{font-size:3.4em}.lg-tag{font-size:1em}.lg-th{width:calc(100% + 44px);margin-inline:-22px}.lg-art .mis b{font-size:1.05em}.lg-in{padding:16px 22px}}
-@media print{.wrap{min-height:0}.pane .main{max-width:none}.rep-cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rep-sign{grid-template-columns:repeat(2,1fr)}}
+ .lgn{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.lg-art{padding:26px 22px 22px;gap:10px}.lg-name{font-size:3.4em}.lg-tag{font-size:1em}.lg-th{width:calc(100% + 44px);margin-inline:-22px}.lg-art .mis{font-size:1.3em}.lg-in{padding:16px 22px}}
+/* opening screen */
+.spl{position:fixed;inset:0;z-index:100;background:#0F2444;color:#fff;display:grid;place-items:center;padding:32px 6vw;cursor:pointer}
+.spl-on{overflow:hidden}.spl-in{width:min(1080px,100%);visibility:hidden}.spl.go .spl-in{visibility:visible}
+.spl p{word-spacing:.12em;font-family:var(--kufi);font-weight:600;font-size:clamp(2rem,5.4vw,4.4rem);line-height:1.22;margin:0;text-align:left;text-wrap:balance}
+.spl p span{display:inline-block}.spl svg{display:block}.spl-in>svg{width:100%;margin:36px 0 30px;overflow:visible}
+.spl .brand{justify-content:center;direction:rtl}.spl .brand b{font-size:2.1em}
+.spl-x{position:absolute;bottom:26px;inset-inline-end:30px;background:none;border:1px solid rgba(255,255,255,.35);color:#D5E0F0;border-radius:10px;padding:8px 20px;cursor:pointer}.spl-x:hover{background:rgba(255,255,255,.1)}
+.spl.out{transform:translateY(-100%);transition:transform .8s cubic-bezier(.7,0,.2,1);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .spl.go p span{animation:word .6s cubic-bezier(.2,.8,.2,1) calc(.25s + var(--i)*.17s) both}
+ .spl.go .t{stroke-dasharray:1;animation:dash1 2.6s cubic-bezier(.4,0,.3,1) .25s both}
+ .spl.go circle{transform-box:fill-box;transform-origin:center}.spl.go .spl-in>svg circle{animation:pop .5s calc(.6s + var(--i)*.42s) both}
+ .spl.go .brand{animation:word .7s cubic-bezier(.2,.8,.2,1) 2.9s both}}
+@keyframes word{from{opacity:0;transform:translateY(.55em)}}
+@media print{.spl{display:none!important}.wrap{min-height:0}.pane .main{max-width:none}.rep-cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rep-sign{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -963,9 +975,19 @@ const errMsg=e=>({phone:'رقم الواتساب غير صحيح — اكتبه 
 async function load(){try{D=await API('boot');render()}catch(e){D=null;renderLogin(e.code===401?'':errMsg(e))}}
 const credit=`<span class="cr"><b>إعداد وفكرة وتصميم: د. خالد البلوي — جميع الحقوق محفوظة © 2027</b><small>إشراف ومتابعة: أ.د. ساري الزهراني</small></span>`;
 
-const MISSION={ar:'أن نكون قسماً رائداً في مجال تعلّم اللغات الأجنبية وأبحاثها.',en:'To be a leading department in the field of foreign language learning and research.'};
+const MISSION='To be a leading department in the field of foreign language learning and research.';
 const brand=()=>`<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 30C12 8 28 36 38 10" fill="none" stroke="#E0B25C" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="21.5" r="4.2" fill="#fff"/><circle cx="20" cy="21.2" r="5.6" fill="#E0B25C"/><circle cx="31.5" cy="19.6" r="4.2" fill="#fff"/></svg><b>ناظم</b></div>`;
-const mission=()=>`<div class="mis"><small>رسالة القسم</small><b>${MISSION.ar}</b><span lang="en"><bdi dir="ltr">${MISSION.en}</bdi></span></div>`;
+const mission=()=>`<p class="mis" lang="en" dir="ltr">${MISSION}</p>`;
+// opening screen: the mission is strung word by word on the thread, then lifts to reveal the system (once per browser session)
+function splash(){let seen;try{seen=sessionStorage.getItem('bs_intro');sessionStorage.setItem('bs_intro','1')}catch{}if(seen)return;
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,W=MISSION.split(' '),e=document.createElement('div');e.className='spl';
+ e.innerHTML=`<div class="spl-in"><p lang="en" dir="ltr" aria-label="${MISSION}">${W.map((w,i)=>`<span aria-hidden="true" style="--i:${i}">${w}</span>`).join(' ')}</p>
+ <svg viewBox="0 0 1000 120" aria-hidden="true"><path class="t" pathLength="1" d="M0 70C120 10 200 20 300 60S480 110 600 70 820 10 1000 50" fill="none" stroke="#E0B25C" stroke-width="3"/>${[[110,27.5,11,'#fff'],[300,60,15,'#5E8CD0'],[455,89,11,'#fff'],[600,70,22,'#E0B25C'],[760,31,13,'#fff']].map(([x,y,r,c],i)=>`<circle style="--i:${i}" cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('')}</svg>${brand()}</div><button type="button" class="spl-x">تخطي</button>`;
+ document.body.appendChild(e);document.documentElement.classList.add('spl-on');let gone=false;
+ const end=()=>{if(gone)return;gone=true;removeEventListener('keydown',key);document.documentElement.classList.remove('spl-on');e.classList.add('out');setTimeout(()=>e.remove(),calm?0:850)},key=ev=>{if(['Escape','Enter',' '].includes(ev.key)){ev.preventDefault();end()}};
+ e.onclick=end;addEventListener('keydown',key);
+ const go=()=>{if(e.classList.contains('go'))return;e.classList.add('go');setTimeout(end,calm?2500:5200)};
+ Promise.race([document.fonts?.load('600 40px "Reem Kufi"','To be'),new Promise(r=>setTimeout(r,900))]).then(go,go)}
 function renderLogin(msg=''){
  const beads=[[70,118,11],[168,72,15],[285,83,21],[402,126,15],[520,118,11],[628,62,15]];
  $('#root').innerHTML=`<div class="lgn"><section class="lg-art"><div><h1 class="lg-name">ناظم</h1><p class="lg-tag">كل ما يحتاج قرارك في شاشة واحدة</p></div>
@@ -1639,6 +1661,7 @@ document.addEventListener('input',e=>{if(e.target.id==='q'){F.q=e.target.value.t
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();if(POP){POP=false;$('#pop')?.remove()}}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(D&&h&&h!==PAGE){PAGE=h;render()}});
 if(SRV)setInterval(async()=>{if(!D||document.hidden||$('#ov'))return;try{const n=await API('boot');const nn=n.notif.filter(x=>!x.read&&!D.notif.some(y=>y.id===x.id));D=n;render();if(nn.length)toast('🔔 '+nn[0].text)}catch{}},30000);
+splash();
 load();
 </script>
 </body>
